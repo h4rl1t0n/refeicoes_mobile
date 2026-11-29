@@ -8,10 +8,15 @@ class ImagemRemota extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final uri = Uri.tryParse(url ?? '');
-    final valid = uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty;
+    final valid =
+        uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.restaurant, size: 32, color: colors.onSurfaceVariant)),
+      child: Center(
+        child: Icon(Icons.restaurant, size: 32, color: colors.onSurfaceVariant),
+      ),
     );
 
     if (!valid) {
@@ -21,7 +26,8 @@ class ImagemRemota extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
-      loadingBuilder: (_, child, progress) => progress == null ? child : placeholder,
+      loadingBuilder: (_, child, progress) =>
+          progress == null ? child : placeholder,
       errorBuilder: (_, error, stackTrace) => placeholder,
     );
   }

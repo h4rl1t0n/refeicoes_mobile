@@ -12,14 +12,21 @@ class ResumoReceita extends StatelessWidget {
     children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(width: 64, height: 64, child: ImagemRemota(url: receita.imagemUrl)),
+        child: SizedBox(
+          width: 64,
+          height: 64,
+          child: ImagemRemota(url: receita.imagemUrl),
+        ),
       ),
       const SizedBox(width: 16),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(receita.titulo ?? 'Refeição', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              receita.titulo ?? 'Refeição',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
             Text(
               receita.descricao ?? '',
@@ -52,7 +59,9 @@ class InformacoesReceita extends StatelessWidget {
         _info(
           context,
           Icons.schedule,
-          receita.tempoPreparo == null ? 'Tempo não informado' : '${receita.tempoPreparo} min',
+          receita.tempoPreparo == null
+              ? 'Tempo não informado'
+              : '${receita.tempoPreparo} min',
         ),
         _info(context, Icons.restaurant, dificuldade),
       ],

@@ -6,18 +6,21 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/foto_service.dart';
 import 'seletor_imagens.dart';
 
-Future<String?> escolherImagem(BuildContext context) =>
-    showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: false,
-      enableDrag: false,
-      builder: (_) => const _EscolherImagem(),
-    );
+Future<String?> escolherImagem(
+  BuildContext context, {
+  bool permitirCatalogo = true,
+}) => showModalBottomSheet<String>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  isDismissible: false,
+  enableDrag: false,
+  builder: (_) => _EscolherImagem(permitirCatalogo: permitirCatalogo),
+);
 
 class _EscolherImagem extends StatefulWidget {
-  const _EscolherImagem();
+  final bool permitirCatalogo;
+  const _EscolherImagem({required this.permitirCatalogo});
   @override
   State<_EscolherImagem> createState() => _EscolherImagemState();
 }
@@ -136,12 +139,13 @@ class _EscolherImagemState extends State<_EscolherImagem> {
               title: const Text('Escolher da galeria'),
               onTap: () => foto(ImageSource.gallery),
             ),
-            ListTile(
-              enabled: !enviando,
-              leading: const Icon(Icons.collections),
-              title: const Text('Explorar catálogo'),
-              onTap: catalogo,
-            ),
+            if (widget.permitirCatalogo)
+              ListTile(
+                enabled: !enviando,
+                leading: const Icon(Icons.collections),
+                title: const Text('Explorar catálogo'),
+                onTap: catalogo,
+              ),
             TextButton(
               onPressed: enviando ? null : () => Navigator.of(context).pop(),
               child: const Text('Cancelar'),

@@ -14,7 +14,9 @@ class AppStyles {
 
   ButtonStyle get primaryButton => ElevatedButton.styleFrom(
     backgroundColor: Colors.grey,
-    textStyle: TextStyles.instance.textTitleItemList.copyWith(color: Colors.white),
+    textStyle: TextStyles.instance.textTitleItemList.copyWith(
+      color: Colors.white,
+    ),
     foregroundColor: Colors.white,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -22,18 +24,27 @@ class AppStyles {
   ButtonStyle get primaryOutlinedButton => OutlinedButton.styleFrom(
     foregroundColor: Colors.white,
     iconColor: ColorsApp.instance.primary,
-    textStyle: TextStyles.instance.textTitleItemList.copyWith(color: Colors.white),
+    textStyle: TextStyles.instance.textTitleItemList.copyWith(
+      color: Colors.white,
+    ),
     side: const BorderSide(color: Colors.grey, width: 1),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     backgroundColor: Colors.transparent,
   );
 
   ButtonStyle get secondaryButton {
-    return primaryButton.copyWith(backgroundColor: WidgetStateProperty.all<Color>(ColorsApp.instance.secondary));
+    return primaryButton.copyWith(
+      backgroundColor: WidgetStateProperty.all<Color>(
+        ColorsApp.instance.secondary,
+      ),
+    );
   }
 
   ButtonStyle get textButton => TextButton.styleFrom(
-    textStyle: TextStyles.instance.textSecondaryButtonLabel.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+    textStyle: TextStyles.instance.textSecondaryButtonLabel.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
     foregroundColor: ColorsApp.instance.primary,
   );
 }

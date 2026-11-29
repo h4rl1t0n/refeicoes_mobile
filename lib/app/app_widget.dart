@@ -14,8 +14,8 @@ class AppWidget extends StatelessWidget {
       listenable: ThemeController.instance,
       builder: (context, _) => MaterialApp.router(
         title: 'Receitas',
-        theme: app_theme.Theme.light,
-        darkTheme: app_theme.Theme.dark,
+        theme: app_theme.Theme.claro(ThemeController.instance.paleta),
+        darkTheme: app_theme.Theme.escuro(ThemeController.instance.paleta),
         themeMode: ThemeController.instance.mode,
         debugShowCheckedModeBanner: false,
         routerConfig: Modular.routerConfig,

@@ -1,3 +1,5 @@
+import '../../config/theme/components/avatar_usuario.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -107,7 +109,10 @@ class _NovaConversaDialogState extends State<NovaConversaDialog> {
                       itemCount: pessoas.length,
                       itemBuilder: (context, i) => ListTile(
                         enabled: !abrindo,
-                        leading: const CircleAvatar(child: Icon(Icons.person)),
+                        leading: AvatarUsuario(
+                          nome: pessoas[i].nome,
+                          fotoUrl: pessoas[i].fotoUrl,
+                        ),
                         title: Text(pessoas[i].nome),
                         subtitle: Text('Conta #${pessoas[i].id}'),
                         onTap: () => abrir(pessoas[i]),

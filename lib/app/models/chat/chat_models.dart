@@ -1,9 +1,13 @@
 class ChatPessoa {
   final int id;
   final String nome;
-  const ChatPessoa({required this.id, required this.nome});
-  factory ChatPessoa.fromJson(Map<String, dynamic> j) =>
-      ChatPessoa(id: (j['id'] as num).toInt(), nome: j['nome'] as String);
+  final String? fotoUrl;
+  const ChatPessoa({required this.id, required this.nome, this.fotoUrl});
+  factory ChatPessoa.fromJson(Map<String, dynamic> j) => ChatPessoa(
+    id: (j['id'] as num).toInt(),
+    nome: j['nome'] as String,
+    fotoUrl: j['fotoUrl'] as String?,
+  );
 }
 
 class ChatReceita {

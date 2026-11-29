@@ -1,3 +1,5 @@
+import '../../config/theme/components/avatar_usuario.dart';
+
 import 'dart:async';
 import 'dart:math';
 
@@ -396,15 +398,29 @@ class _ConversaPageState extends State<ConversaPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      title: Row(
         children: [
-          Text(conversa.pessoa.nome),
-          ListenableBuilder(
-            listenable: realtime,
-            builder: (context, _) => Text(
-              realtime.conectado ? 'Conversa em tempo real' : 'Reconectando...',
-              style: Theme.of(context).textTheme.bodySmall,
+          AvatarUsuario(
+            nome: conversa.pessoa.nome,
+            fotoUrl: conversa.pessoa.fotoUrl,
+            tamanho: 36,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(conversa.pessoa.nome),
+                ListenableBuilder(
+                  listenable: realtime,
+                  builder: (context, _) => Text(
+                    realtime.conectado
+                        ? 'Conversa em tempo real'
+                        : 'Reconectando...',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

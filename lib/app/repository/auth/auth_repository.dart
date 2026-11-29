@@ -32,6 +32,29 @@ class AuthRepository {
     }
   }
 
+  Future<void> atualizarPerfil(String nome, String? fotoUrl) async {
+    final tokenAtual = sessao.token;
+    try {
+      final resposta = await client.put(
+        'auth/me',
+        data: {'nome': nome.trim(), 'fotoUrl': fotoUrl},
+      );
+      if (tokenAtual != sessao.token) {
+        throw Exception('A sessão mudou. Entre novamente.');
+      }
+      await sessao.atualizarUsuario(
+        Map<String, dynamic>.from(resposta.data as Map),
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      throw Exception(
+        data is Map && data['message'] is String
+            ? data['message']
+            : 'Não foi possível atualizar seu perfil. Tente novamente.',
+      );
+    }
+  }
+
   Future<void> sair() async {
     try {
       await client.post('auth/sair');

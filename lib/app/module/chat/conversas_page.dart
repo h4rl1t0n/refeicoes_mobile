@@ -1,3 +1,5 @@
+import '../../config/theme/components/avatar_usuario.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -185,12 +187,9 @@ class _ConversasPageState extends State<ConversasPage> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  leading: CircleAvatar(
-                    child: Text(
-                      conversa.pessoa.nome.isEmpty
-                          ? '?'
-                          : conversa.pessoa.nome.characters.first.toUpperCase(),
-                    ),
+                  leading: AvatarUsuario(
+                    nome: conversa.pessoa.nome,
+                    fotoUrl: conversa.pessoa.fotoUrl,
                   ),
                   title: Text(conversa.pessoa.nome),
                   subtitle: Text(

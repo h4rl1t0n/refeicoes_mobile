@@ -19,7 +19,10 @@ class _BotaoFavoritoState extends State<BotaoFavorito> {
     final receita = widget.receita;
     setState(() => salvando = true);
     try {
-      final atualizada = await Modular.get<OrganizacaoRepository>().favorito(receita.id!, !receita.favorito);
+      final atualizada = await Modular.get<OrganizacaoRepository>().favorito(
+        receita.id!,
+        !receita.favorito,
+      );
       receita.favorito = atualizada.favorito;
       if (mounted && widget.receita.id == receita.id) {
         widget.receita.favorito = atualizada.favorito;
@@ -28,7 +31,8 @@ class _BotaoFavoritoState extends State<BotaoFavorito> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => salvando = false);
@@ -37,13 +41,21 @@ class _BotaoFavoritoState extends State<BotaoFavorito> {
 
   @override
   Widget build(BuildContext context) => IconButton.filledTonal(
-    tooltip: widget.receita.favorito ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+    tooltip: widget.receita.favorito
+        ? 'Remover dos favoritos'
+        : 'Adicionar aos favoritos',
     onPressed: salvando ? null : alterar,
     icon: salvando
-        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
         : Icon(
             Icons.favorite,
-            color: widget.receita.favorito ? Colors.orange : Theme.of(context).colorScheme.onSurfaceVariant,
+            color: widget.receita.favorito
+                ? Colors.orange
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
   );
 }

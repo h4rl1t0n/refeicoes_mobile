@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ui/colors_app.dart';
+import 'app_paleta.dart';
 import 'ui/text_styles.dart';
 
 class Theme {
@@ -49,6 +50,32 @@ class Theme {
   );
   static final light = _build(_lightScheme);
   static final dark = _build(_darkScheme);
+
+  static final Map<AppPaleta, ThemeData> _claros = {};
+  static final Map<AppPaleta, ThemeData> _escuros = {};
+  static ThemeData claro(AppPaleta paleta) => paleta == AppPaleta.verde
+      ? light
+      : _claros.putIfAbsent(
+          paleta,
+          () => _build(
+            ColorScheme.fromSeed(
+              seedColor: paleta.cor,
+              surfaceTint: Colors.transparent,
+            ),
+          ),
+        );
+  static ThemeData escuro(AppPaleta paleta) => paleta == AppPaleta.verde
+      ? dark
+      : _escuros.putIfAbsent(
+          paleta,
+          () => _build(
+            ColorScheme.fromSeed(
+              seedColor: paleta.cor,
+              brightness: Brightness.dark,
+              surfaceTint: Colors.transparent,
+            ),
+          ),
+        );
 
   static ThemeData _build(ColorScheme scheme) {
     final inputs = InputDecorationTheme(
@@ -212,39 +239,50 @@ class Theme {
     );
   }
 
-  static ThemeData entrada(ThemeData base) {
+  static ThemeData entrada(
+    ThemeData base, {
+    AppPaleta paleta = AppPaleta.verde,
+  }) {
     final escuro = base.brightness == Brightness.dark;
-    final cores =
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFFA65F55),
-          brightness: base.brightness,
-        ).copyWith(
-          primary: escuro ? const Color(0xFFEAB5A6) : const Color(0xFFA65F55),
-          onPrimary: escuro ? const Color(0xFF442820) : Colors.white,
-          surface: escuro ? const Color(0xFF211B18) : const Color(0xFFFFFCFA),
-          onSurface: escuro ? const Color(0xFFF3E7DF) : const Color(0xFF573D35),
-          onSurfaceVariant: escuro
-              ? const Color(0xFFD0B9AD)
-              : const Color(0xFF8A7167),
-          primaryContainer: escuro
-              ? const Color(0xFF52372F)
-              : const Color(0xFFF3DED5),
-          outline: escuro ? const Color(0xFF8D6D5E) : const Color(0xFFDCC7BD),
-          outlineVariant: escuro
-              ? const Color(0xFF493830)
-              : const Color(0xFFEBDCD3),
-          surfaceContainerLow: escuro
-              ? const Color(0xFF2B221E)
-              : const Color(0xFFF5E9E2),
-          surfaceContainerHigh: escuro ? const Color(0xFF382A24) : Colors.white,
-        );
+    final marca = paleta == AppPaleta.verde || paleta == AppPaleta.rosa;
+    final cores = !marca
+        ? base.colorScheme
+        : ColorScheme.fromSeed(
+            seedColor: const Color(0xFFA65F55),
+            brightness: base.brightness,
+          ).copyWith(
+            primary: escuro ? const Color(0xFFEAB5A6) : const Color(0xFFA65F55),
+            onPrimary: escuro ? const Color(0xFF442820) : Colors.white,
+            surface: escuro ? const Color(0xFF211B18) : const Color(0xFFFFFCFA),
+            onSurface: escuro
+                ? const Color(0xFFF3E7DF)
+                : const Color(0xFF573D35),
+            onSurfaceVariant: escuro
+                ? const Color(0xFFD0B9AD)
+                : const Color(0xFF8A7167),
+            primaryContainer: escuro
+                ? const Color(0xFF52372F)
+                : const Color(0xFFF3DED5),
+            outline: escuro ? const Color(0xFF8D6D5E) : const Color(0xFFDCC7BD),
+            outlineVariant: escuro
+                ? const Color(0xFF493830)
+                : const Color(0xFFEBDCD3),
+            surfaceContainerLow: escuro
+                ? const Color(0xFF2B221E)
+                : const Color(0xFFF5E9E2),
+            surfaceContainerHigh: escuro
+                ? const Color(0xFF382A24)
+                : Colors.white,
+          );
     final borda = OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: cores.outlineVariant),
     );
     return base.copyWith(
       colorScheme: cores,
-      scaffoldBackgroundColor: escuro
+      scaffoldBackgroundColor: !marca
+          ? base.scaffoldBackgroundColor
+          : escuro
           ? const Color(0xFF171310)
           : const Color(0xFFFAF4EF),
       textTheme: base.textTheme.apply(
@@ -252,14 +290,20 @@ class Theme {
         displayColor: cores.onSurface,
       ),
       appBarTheme: base.appBarTheme.copyWith(
-        backgroundColor: escuro
+        backgroundColor: !marca
+            ? base.scaffoldBackgroundColor
+            : escuro
             ? const Color(0xFF171310)
             : const Color(0xFFFAF4EF),
         foregroundColor: cores.onSurface,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: escuro ? const Color(0xFF2A211D) : const Color(0xFFFFFAF7),
+        fillColor: !marca
+            ? cores.surfaceContainerLow
+            : escuro
+            ? const Color(0xFF2A211D)
+            : const Color(0xFFFFFAF7),
         border: borda,
         enabledBorder: borda,
         disabledBorder: borda,

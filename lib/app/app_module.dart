@@ -8,6 +8,9 @@ import 'models/receita/receita_response_dto.dart';
 import 'core/conta_guard.dart';
 import 'module/conta/entrar_page.dart';
 import 'module/conta/conta_page.dart';
+import 'module/conta/editar_perfil_page.dart';
+import 'module/conta/aparencia_page.dart';
+import 'module/conta/sobre_page.dart';
 import 'module/organizacao/favoritos_page.dart';
 import 'module/organizacao/lista_compras_page.dart';
 import 'module/core/core_module.dart';
@@ -23,6 +26,17 @@ class AppModule extends Module {
   void routes(r) {
     r.module(Modular.initialRoute, module: InicializarAppModule());
     r.child('/entrar/', child: (_) => const EntrarPage());
+    r.child(
+      '/perfil/',
+      child: (_) => const EditarPerfilPage(),
+      guards: [ContaGuard()],
+    );
+    r.child(
+      '/aparencia/',
+      child: (_) => const AparenciaPage(),
+      guards: [ContaGuard()],
+    );
+    r.child('/sobre/', child: (_) => const SobrePage());
     r.child(
       '/conversas/',
       child: (_) =>

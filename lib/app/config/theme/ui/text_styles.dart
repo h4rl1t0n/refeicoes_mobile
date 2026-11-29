@@ -11,29 +11,44 @@ class TextStyles {
     return _instance!;
   }
 
-  TextStyle get textLight => const TextStyle(fontWeight: FontWeight.w300, fontFamily: 'Cabin');
-  TextStyle get textRegular => const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'Cabin');
+  TextStyle get textLight =>
+      const TextStyle(fontWeight: FontWeight.w300, fontFamily: 'Cabin');
+  TextStyle get textRegular =>
+      const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'Cabin');
 
-  TextStyle get textMedium =>
-      const TextStyle(fontWeight: FontWeight.w500, fontFamily: 'Cabin', fontSize: 20, color: Colors.black);
+  TextStyle get textMedium => const TextStyle(
+    fontWeight: FontWeight.w500,
+    fontFamily: 'Cabin',
+    fontSize: 20,
+    color: Colors.black,
+  );
 
-  TextStyle get textSemiBold => const TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Cabin');
+  TextStyle get textSemiBold =>
+      const TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Cabin');
 
-  TextStyle get textBold => const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Cabin');
+  TextStyle get textBold =>
+      const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Cabin');
 
-  TextStyle get textExtraBold => const TextStyle(fontWeight: FontWeight.w800, fontFamily: 'Cabin');
+  TextStyle get textExtraBold =>
+      const TextStyle(fontWeight: FontWeight.w800, fontFamily: 'Cabin');
 
-  TextStyle get textButtonLabel => textMedium.copyWith(fontSize: 19, color: Colors.white);
+  TextStyle get textButtonLabel =>
+      textMedium.copyWith(fontSize: 19, color: Colors.white);
 
-  TextStyle get textPrimaryButtonLabel => textMedium.copyWith(fontSize: 19, color: ColorsApp.instance.primary);
+  TextStyle get textPrimaryButtonLabel =>
+      textMedium.copyWith(fontSize: 19, color: ColorsApp.instance.primary);
 
-  TextStyle get textSecondaryButtonLabel => textMedium.copyWith(fontSize: 18, color: ColorsApp.instance.secondary);
+  TextStyle get textSecondaryButtonLabel =>
+      textMedium.copyWith(fontSize: 18, color: ColorsApp.instance.secondary);
 
-  TextStyle get textTitle => textBold.copyWith(fontSize: 29, color: Colors.black);
+  TextStyle get textTitle =>
+      textBold.copyWith(fontSize: 29, color: Colors.black);
 
-  TextStyle get textTitleItemList => textMedium.copyWith(fontSize: 18, color: Colors.black);
+  TextStyle get textTitleItemList =>
+      textMedium.copyWith(fontSize: 18, color: Colors.black);
 
-  TextStyle get textSubTitleItemList => textRegular.copyWith(fontSize: 16, color: Colors.black54);
+  TextStyle get textSubTitleItemList =>
+      textRegular.copyWith(fontSize: 16, color: Colors.black54);
 }
 
 extension TextStylesExtension on BuildContext {

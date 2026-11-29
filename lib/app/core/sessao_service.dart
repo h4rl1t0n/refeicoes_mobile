@@ -46,6 +46,16 @@ class SessaoService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> atualizarUsuario(Map<String, dynamic> conta) async {
+    if (token == null || expiraEm == null) return;
+    final tokenAtual = token;
+    await salvar({
+      'token': tokenAtual,
+      'expiraEm': expiraEm!.toUtc().toIso8601String(),
+      'usuario': conta,
+    });
+  }
+
   Future<void> limpar() async {
     token = null;
     usuario = null;
