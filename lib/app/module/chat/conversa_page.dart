@@ -1,15 +1,13 @@
-import '../../config/theme/components/avatar_usuario.dart';
-
 import 'dart:async';
-import 'dart:math';
 import 'dart:io';
-
-import 'package:image_picker/image_picker.dart';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../app_module.dart';
+import '../../config/theme/components/avatar_usuario.dart';
 import '../../config/theme/components/imagem_remota.dart';
 import '../../core/chat_realtime.dart';
 import '../../core/sessao_service.dart';
@@ -17,8 +15,8 @@ import '../../models/chat/chat_models.dart';
 import '../../models/receita/receita_response_dto.dart';
 import '../../repository/chat/chat_repository.dart';
 import 'chat_args.dart';
-import 'selecionar_receita_chat.dart';
 import 'foto_chat.dart';
+import 'selecionar_receita_chat.dart';
 
 class ConversaPage extends StatefulWidget {
   final ChatArgs args;
@@ -27,10 +25,8 @@ class ConversaPage extends StatefulWidget {
   State<ConversaPage> createState() => _ConversaPageState();
 }
 
-class _ConversaPageState extends State<ConversaPage>
-    with WidgetsBindingObserver {
-  final repo = Modular.get<ChatRepository>(),
-      realtime = Modular.get<ChatRealtime>();
+class _ConversaPageState extends State<ConversaPage> with WidgetsBindingObserver {
+  final repo = Modular.get<ChatRepository>(), realtime = Modular.get<ChatRealtime>();
   final sessao = Modular.get<SessaoService>();
   final texto = TextEditingController(), scroll = ScrollController();
   StreamSubscription<ChatSinal>? assinatura;
@@ -99,24 +95,15 @@ class _ConversaPageState extends State<ConversaPage>
         return;
       }
       final fim = pertoDoFim;
-      final haNovas =
-          dados.isNotEmpty &&
-          (mensagens.isEmpty || dados.first.id > mensagens.first.id);
+      final haNovas = dados.isNotEmpty && (mensagens.isEmpty || dados.first.id > mensagens.first.id);
       setState(() {
-        final haLacuna =
-            mensagens.isNotEmpty &&
-            dados.isNotEmpty &&
-            dados.last.id > mensagens.first.id;
+        final haLacuna = mensagens.isNotEmpty && dados.isNotEmpty && dados.last.id > mensagens.first.id;
         if (mensagens.isEmpty || haLacuna) {
           mensagens = dados;
           temMais = dados.length == 50;
         } else {
-          final mapa = {
-            for (final m in mensagens) m.id: m,
-            for (final m in dados) m.id: m,
-          };
-          mensagens = mapa.values.toList()
-            ..sort((a, b) => b.id.compareTo(a.id));
+          final mapa = {for (final m in mensagens) m.id: m, for (final m in dados) m.id: m};
+          mensagens = mapa.values.toList()..sort((a, b) => b.id.compareTo(a.id));
         }
         if (dados.isNotEmpty) {
           ultimaSincronizada = dados.first.id;
@@ -155,12 +142,8 @@ class _ConversaPageState extends State<ConversaPage>
       final dados = await repo.mensagens(conversa.id, antes: mensagens.last.id);
       if (mounted) {
         setState(() {
-          final mapa = {
-            for (final m in mensagens) m.id: m,
-            for (final m in dados) m.id: m,
-          };
-          mensagens = mapa.values.toList()
-            ..sort((a, b) => b.id.compareTo(a.id));
+          final mapa = {for (final m in mensagens) m.id: m, for (final m in dados) m.id: m};
+          mensagens = mapa.values.toList()..sort((a, b) => b.id.compareTo(a.id));
           temMais = dados.length == 50;
         });
       }
@@ -210,9 +193,7 @@ class _ConversaPageState extends State<ConversaPage>
   }
 
   Future<void> enviar() async {
-    if (enviando ||
-        escolhendoFoto ||
-        (texto.text.trim().isEmpty && receita == null && foto == null)) {
+    if (enviando || escolhendoFoto || (texto.text.trim().isEmpty && receita == null && foto == null)) {
       return;
     }
     final id = clientePendente ??= uuid();
@@ -240,10 +221,7 @@ class _ConversaPageState extends State<ConversaPage>
         return;
       }
       setState(() {
-        final mapa = {
-          for (final m in mensagens) m.id: m,
-          mensagem.id: mensagem,
-        };
+        final mapa = {for (final m in mensagens) m.id: m, mensagem.id: mensagem};
         mensagens = mapa.values.toList()..sort((a, b) => b.id.compareTo(a.id));
         texto.clear();
         receita = null;
@@ -254,11 +232,7 @@ class _ConversaPageState extends State<ConversaPage>
       realtime.mudou(conversa.id);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && scroll.hasClients) {
-          scroll.animateTo(
-            0,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-          );
+          scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
         }
       });
       await _marcar();
@@ -270,6 +244,44 @@ class _ConversaPageState extends State<ConversaPage>
       if (mounted) {
         setState(() => enviando = false);
       }
+    }
+  }
+
+  Future<void> anexar() async {
+    final opcao = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          runSpacing: 10,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ListTile(
+                leading: const Icon(Icons.restaurant_menu),
+                title: const Text('Receita'),
+                subtitle: const Text('Envie uma receita nova'),
+                onTap: () => Navigator.pop(context, 'receita'),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ListTile(
+                leading: const Icon(Icons.add_a_photo),
+                title: const Text('Foto'),
+                subtitle: const Text('Câmera ou galeria'),
+                onTap: () => Navigator.pop(context, 'foto'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || enviando || escolhendoFoto) return;
+    if (opcao == 'receita') {
+      await escolherReceita();
+    } else if (opcao == 'foto') {
+      await escolherFoto();
     }
   }
 
@@ -333,9 +345,7 @@ class _ConversaPageState extends State<ConversaPage>
         }
       }
     } catch (_) {
-      avisar(
-        'Não foi possível selecionar a foto. Verifique a permissão da câmera ou galeria e tente novamente.',
-      );
+      avisar('Não foi possível selecionar a foto. Verifique a permissão da câmera ou galeria e tente novamente.');
     } finally {
       if (mounted) setState(() => escolhendoFoto = false);
     }
@@ -391,8 +401,7 @@ class _ConversaPageState extends State<ConversaPage>
 
   void avisar(String mensagem) {
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(mensagem)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
     }
   }
 
@@ -413,16 +422,12 @@ class _ConversaPageState extends State<ConversaPage>
     return Align(
       alignment: minha ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: min(420, MediaQuery.sizeOf(context).width * .82),
-        ),
+        constraints: BoxConstraints(maxWidth: min(420, MediaQuery.sizeOf(context).width * .82)),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: minha
-                ? cores.primaryContainer
-                : cores.surfaceContainerHighest,
+            color: minha ? cores.primaryContainer : cores.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
@@ -436,34 +441,23 @@ class _ConversaPageState extends State<ConversaPage>
                   decoration: BoxDecoration(
                     color: cores.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border(
-                      left: BorderSide(color: cores.primary, width: 3),
-                    ),
+                    border: Border(left: BorderSide(color: cores.primary, width: 3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        resposta.remetenteId == sessao.usuario?['id']
-                            ? 'Você'
-                            : conversa.pessoa.nome,
+                        resposta.remetenteId == sessao.usuario?['id'] ? 'Você' : conversa.pessoa.nome,
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
-                      Text(
-                        resposta.resumo,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      Text(resposta.resumo, maxLines: 3, overflow: TextOverflow.ellipsis),
                     ],
                   ),
                 ),
               if (mensagem.fotoUrl != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: FotoChat(
-                    conversaId: conversa.id,
-                    mensagemId: mensagem.id,
-                  ),
+                  child: FotoChat(conversaId: conversa.id, mensagemId: mensagem.id),
                 ),
               if (cartao != null)
                 InkWell(
@@ -474,29 +468,19 @@ class _ConversaPageState extends State<ConversaPage>
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          height: 140,
-                          child: ImagemRemota(url: cartao.imagemUrl),
-                        ),
+                        child: SizedBox(height: 140, child: ImagemRemota(url: cartao.imagemUrl)),
                       ),
                       const SizedBox(height: 10),
                       Row(
                         children: [
                           const Icon(Icons.restaurant_menu, size: 20),
                           const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              cartao.titulo,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                          ),
+                          Expanded(child: Text(cartao.titulo, style: Theme.of(context).textTheme.titleSmall)),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        cartao.disponivel
-                            ? 'Toque para abrir a receita'
-                            : 'Receita não disponível',
+                        cartao.disponivel ? 'Toque para abrir a receita' : 'Receita não disponível',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),
@@ -504,10 +488,7 @@ class _ConversaPageState extends State<ConversaPage>
                   ),
                 ),
               if (mensagem.texto?.isNotEmpty ?? false)
-                SelectableText(
-                  mensagem.texto!,
-                  style: TextStyle(color: cores.onSurface),
-                ),
+                SelectableText(mensagem.texto!, style: TextStyle(color: cores.onSurface)),
               const SizedBox(height: 6),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -519,9 +500,7 @@ class _ConversaPageState extends State<ConversaPage>
                   if (minha) ...[
                     const SizedBox(width: 6),
                     Icon(
-                      mensagem.id <= conversa.ultimaLidaPeloOutro
-                          ? Icons.done_all
-                          : Icons.check,
+                      mensagem.id <= conversa.ultimaLidaPeloOutro ? Icons.done_all : Icons.check,
                       size: 15,
                       color: cores.primary,
                     ),
@@ -546,11 +525,7 @@ class _ConversaPageState extends State<ConversaPage>
     appBar: AppBar(
       title: Row(
         children: [
-          AvatarUsuario(
-            nome: conversa.pessoa.nome,
-            fotoUrl: conversa.pessoa.fotoUrl,
-            tamanho: 36,
-          ),
+          AvatarUsuario(nome: conversa.pessoa.nome, fotoUrl: conversa.pessoa.fotoUrl, tamanho: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -560,9 +535,7 @@ class _ConversaPageState extends State<ConversaPage>
                 ListenableBuilder(
                   listenable: realtime,
                   builder: (context, _) => Text(
-                    realtime.conectado
-                        ? 'Conversa em tempo real'
-                        : 'Reconectando...',
+                    realtime.conectado ? 'Conversa em tempo real' : 'Reconectando...',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -573,21 +546,11 @@ class _ConversaPageState extends State<ConversaPage>
       ),
       actions: [
         IconButton(
-          tooltip: conversa.silenciada
-              ? 'Ativar notificações'
-              : 'Silenciar conversa',
+          tooltip: conversa.silenciada ? 'Ativar notificações' : 'Silenciar conversa',
           onPressed: mutando ? null : silenciar,
-          icon: Icon(
-            conversa.silenciada
-                ? Icons.notifications_off
-                : Icons.notifications_active,
-          ),
+          icon: Icon(conversa.silenciada ? Icons.notifications_off : Icons.notifications_active),
         ),
-        IconButton(
-          tooltip: 'Atualizar conversa',
-          onPressed: sincronizar,
-          icon: const Icon(Icons.refresh),
-        ),
+        IconButton(tooltip: 'Atualizar conversa', onPressed: sincronizar, icon: const Icon(Icons.refresh)),
       ],
     ),
     body: SafeArea(
@@ -599,10 +562,7 @@ class _ConversaPageState extends State<ConversaPage>
               child: Row(
                 children: [
                   Expanded(child: Text(erro!)),
-                  TextButton(
-                    onPressed: sincronizar,
-                    child: const Text('Tentar novamente'),
-                  ),
+                  TextButton(onPressed: sincronizar, child: const Text('Tentar novamente')),
                 ],
               ),
             ),
@@ -620,28 +580,17 @@ class _ConversaPageState extends State<ConversaPage>
                         ? Center(
                             child: TextButton(
                               onPressed: mais ? null : carregarMais,
-                              child: Text(
-                                mais
-                                    ? 'Carregando...'
-                                    : 'Carregar mensagens anteriores',
-                              ),
+                              child: Text(mais ? 'Carregando...' : 'Carregar mensagens anteriores'),
                             ),
                           )
-                        : KeyedSubtree(
-                            key: ValueKey(mensagens[index].id),
-                            child: bolha(mensagens[index]),
-                          ),
+                        : KeyedSubtree(key: ValueKey(mensagens[index].id), child: bolha(mensagens[index])),
                   ),
           ),
           if (novas)
             TextButton.icon(
               onPressed: () async {
                 if (scroll.hasClients) {
-                  await scroll.animateTo(
-                    0,
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOut,
-                  );
+                  await scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
                 }
                 if (mounted) {
                   setState(() => novas = false);
@@ -659,11 +608,7 @@ class _ConversaPageState extends State<ConversaPage>
                 title: Text(
                   'Respondendo a ${respondendo!.remetenteId == sessao.usuario?['id'] ? 'você' : conversa.pessoa.nome}',
                 ),
-                subtitle: Text(
-                  respondendo!.resumo,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                subtitle: Text(respondendo!.resumo, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: IconButton(
                   tooltip: 'Cancelar resposta',
                   onPressed: enviando
@@ -680,12 +625,7 @@ class _ConversaPageState extends State<ConversaPage>
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 12),
               child: ListTile(
-                leading: Image.file(
-                  File(foto!.path),
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                ),
+                leading: Image.file(File(foto!.path), width: 56, height: 56, fit: BoxFit.cover),
                 title: const Text('Foto pronta para enviar'),
                 trailing: IconButton(
                   tooltip: 'Remover foto',
@@ -704,11 +644,7 @@ class _ConversaPageState extends State<ConversaPage>
               margin: const EdgeInsets.symmetric(horizontal: 12),
               child: ListTile(
                 leading: const Icon(Icons.restaurant_menu),
-                title: Text(
-                  receita!.titulo ?? 'Receita',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(receita!.titulo ?? 'Receita', maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: const Text('Será enviada junto da mensagem'),
                 trailing: IconButton(
                   tooltip: 'Remover receita',
@@ -736,16 +672,9 @@ class _ConversaPageState extends State<ConversaPage>
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 IconButton(
-                  tooltip: 'Compartilhar receita',
-                  onPressed: enviando || escolhendoFoto
-                      ? null
-                      : escolherReceita,
-                  icon: const Icon(Icons.restaurant_menu),
-                ),
-                IconButton(
-                  tooltip: 'Enviar foto',
-                  onPressed: enviando || escolhendoFoto ? null : escolherFoto,
-                  icon: const Icon(Icons.add_a_photo),
+                  tooltip: 'Anexar',
+                  onPressed: enviando || escolhendoFoto ? null : anexar,
+                  icon: const Icon(Icons.attach_file),
                 ),
                 Expanded(
                   child: TextField(
@@ -758,10 +687,7 @@ class _ConversaPageState extends State<ConversaPage>
                     onChanged: (_) {
                       clientePendente = null;
                     },
-                    decoration: const InputDecoration(
-                      hintText: 'Escreva uma mensagem...',
-                      counterText: '',
-                    ),
+                    decoration: const InputDecoration(hintText: 'Escreva uma mensagem...', counterText: ''),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -769,11 +695,7 @@ class _ConversaPageState extends State<ConversaPage>
                   tooltip: 'Enviar mensagem',
                   onPressed: enviando || escolhendoFoto ? null : enviar,
                   icon: enviando
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
                 ),
               ],
