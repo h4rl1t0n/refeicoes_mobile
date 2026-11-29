@@ -21,8 +21,7 @@ class CozinhaTimers extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _fila = Future.value();
   Timer? _ticker;
   String? erro;
-  bool get android =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   Future<void> _executar(Future<void> Function() acao) {
     final tarefa = _fila.then((_) => acao());
     _fila = tarefa.then((_) {}, onError: (Object _, StackTrace _) {});
@@ -60,11 +59,7 @@ class CozinhaTimers extends ChangeNotifier with WidgetsBindingObserver {
         final lista = salvo == null
             ? <Temporizador>[]
             : (jsonDecode(salvo) as List)
-                  .map(
-                    (j) => Temporizador.fromJson(
-                      Map<String, dynamic>.from(j as Map),
-                    ),
-                  )
+                  .map((j) => Temporizador.fromJson(Map<String, dynamic>.from(j as Map)))
                   .toList();
         if (id != _usuario) return;
         itens = lista;
@@ -77,16 +72,11 @@ class CozinhaTimers extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _salvar(int id) => _sessao!.storage.write(
-    key: 'cozinha_timers_$id',
-    value: jsonEncode(itens.map((t) => t.toJson()).toList()),
-  );
+  Future<void> _salvar(int id) =>
+      _sessao!.storage.write(key: 'cozinha_timers_$id', value: jsonEncode(itens.map((t) => t.toJson()).toList()));
   Future<void> _agendar(Temporizador timer, int usuario) async {
     if (!timer.fim.isAfter(DateTime.now())) return;
-    final plugin = _locais
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()!;
+    final plugin = _locais.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()!;
     final podeExato = await plugin.canScheduleExactNotifications() ?? false;
     await plugin.createNotificationChannel(
       const AndroidNotificationChannel(
@@ -122,34 +112,23 @@ class CozinhaTimers extends ChangeNotifier with WidgetsBindingObserver {
     final solicitante = _usuario;
     return _executar(() async {
       final usuario = solicitante;
-      if (usuario == null ||
-          usuario != _usuario ||
-          _sessao?.autenticado != true) {
+      if (usuario == null || usuario != _usuario || _sessao?.autenticado != true) {
         throw Exception('Entre na sua conta para criar temporizadores.');
       }
       if (duracao <= Duration.zero || duracao > const Duration(hours: 24)) {
         throw Exception('Informe um tempo de até 24 horas.');
       }
       if (itens.length >= 10) {
-        throw Exception(
-          'Remova um temporizador antes de criar outro (limite de 10).',
-        );
+        throw Exception('Remova um temporizador antes de criar outro (limite de 10).');
       }
       if (!android) {
-        throw Exception(
-          'Os avisos de temporizadores estão disponíveis no Android.',
-        );
+        throw Exception('Os avisos de temporizadores estão disponíveis no Android.');
       }
       await NotificacoesService.instance.prepararLocais();
-      final plugin = _locais
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()!;
+      final plugin = _locais.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()!;
       final permitido = await plugin.requestNotificationsPermission() ?? false;
       if (!permitido) {
-        throw Exception(
-          'Permita as notificações nas configurações do Android para receber o aviso.',
-        );
+        throw Exception('Permita as notificações nas configurações do Android para receber o aviso.');
       }
       bool exato = await plugin.canScheduleExactNotifications() ?? false;
       if (!exato) exato = await plugin.requestExactAlarmsPermission() ?? false;
@@ -199,21 +178,12 @@ class CozinhaTimers extends ChangeNotifier with WidgetsBindingObserver {
     await NotificacoesService.instance.prepararLocais();
     final exato =
         await _locais
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >()!
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()!
             .canScheduleExactNotifications() ??
         false;
     final atualizados = itens
         .map(
-          (t) => t.fim.isAfter(DateTime.now())
-              ? Temporizador(
-                  id: t.id,
-                  titulo: t.titulo,
-                  fim: t.fim,
-                  exato: exato,
-                )
-              : t,
+          (t) => t.fim.isAfter(DateTime.now()) ? Temporizador(id: t.id, titulo: t.titulo, fim: t.fim, exato: exato) : t,
         )
         .toList();
     for (final timer in atualizados) {

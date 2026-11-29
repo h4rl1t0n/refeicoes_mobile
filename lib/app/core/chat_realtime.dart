@@ -16,12 +16,7 @@ class ChatRealtime extends ChangeNotifier with WidgetsBindingObserver {
   Stream<ChatSinal> get eventos => _eventos.stream;
   WebSocket? _socket;
   Timer? _retentar, _debounce;
-  bool conectado = false,
-      _conectando = false,
-      _ativo = true,
-      _disposed = false,
-      _buscando = false,
-      _refazer = false;
+  bool conectado = false, _conectando = false, _ativo = true, _disposed = false, _buscando = false, _refazer = false;
   int naoLidas = 0, _geracao = 0, _tentativas = 0;
   String? _token;
   ChatRealtime(this.sessao, this.repo) {
@@ -59,11 +54,7 @@ class ChatRealtime extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _conectar() async {
-    if (_disposed ||
-        !_ativo ||
-        !sessao.autenticado ||
-        _conectando ||
-        _socket != null) {
+    if (_disposed || !_ativo || !sessao.autenticado || _conectando || _socket != null) {
       return;
     }
     _retentar?.cancel();
@@ -74,10 +65,7 @@ class ChatRealtime extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final http = Uri.parse(repo.client.options.baseUrl).resolve('chat/ws');
       final uri = http.replace(scheme: http.scheme == 'https' ? 'wss' : 'ws');
-      final abertura = WebSocket.connect(
-        uri.toString(),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final abertura = WebSocket.connect(uri.toString(), headers: {'Authorization': 'Bearer $token'});
       unawaited(
         abertura.then((socket) {
           if (abandonada || _disposed || geracao != _geracao) socket.close();
@@ -105,10 +93,7 @@ class ChatRealtime extends ChangeNotifier with WidgetsBindingObserver {
             if (tipo == 'mensagem' || tipo == 'conversa' || tipo == 'leitura') {
               _eventos.add(ChatSinal(tipo, (j['conversaId'] as num?)?.toInt()));
               _debounce?.cancel();
-              _debounce = Timer(
-                const Duration(milliseconds: 200),
-                atualizarTotal,
-              );
+              _debounce = Timer(const Duration(milliseconds: 200), atualizarTotal);
             }
           } catch (_) {}
         },

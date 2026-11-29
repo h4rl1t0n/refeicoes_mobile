@@ -16,10 +16,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final usado = err.requestOptions.headers['Authorization'];
     if (err.response?.statusCode == 401 &&
         usado != null &&

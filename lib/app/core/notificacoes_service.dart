@@ -25,8 +25,7 @@ Future<void> receberMensagemEmSegundoPlano(RemoteMessage message) async {
 class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
   static final instance = NotificacoesService._();
   NotificacoesService._();
-  bool get android =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final _locais = FlutterLocalNotificationsPlugin();
   late final _api = DispositivoPushRepository();
   Future<void> _registroFila = Future.value();
@@ -57,17 +56,13 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _prepararLocais() async {
     await _locais.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('ic_notificacao'),
-      ),
+      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notificacao')),
       onDidReceiveNotificationResponse: (resposta) {
         _abrirPayload(resposta.payload);
       },
     );
     await _locais
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()!
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()!
         .createNotificationChannel(
           const AndroidNotificationChannel(
             'mensagens',
@@ -98,14 +93,11 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
       if (local?.didNotificationLaunchApp == true) {
         _abrirPayload(local?.notificationResponse?.payload);
       }
-      permissao = (await FirebaseMessaging.instance.getNotificationSettings())
-          .authorizationStatus;
+      permissao = (await FirebaseMessaging.instance.getNotificationSettings()).authorizationStatus;
       FirebaseMessaging.onMessage.listen((mensagem) {
         unawaited(_receber(mensagem).catchError((Object _) {}));
       });
-      FirebaseMessaging.onMessageOpenedApp.listen(
-        (mensagem) => _guardar(mensagem.data),
-      );
+      FirebaseMessaging.onMessageOpenedApp.listen((mensagem) => _guardar(mensagem.data));
       FirebaseMessaging.instance.onRegistered.listen(
         (novo) {
           if (!_desregistrando &&
@@ -217,9 +209,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
       final settings = solicitar
           ? await FirebaseMessaging.instance.requestPermission()
           : await FirebaseMessaging.instance.getNotificationSettings();
-      if (usuario != _usuario ||
-          sessaoToken != _sessao?.token ||
-          _sessao?.autenticado != true) {
+      if (usuario != _usuario || sessaoToken != _sessao?.token || _sessao?.autenticado != true) {
         return;
       }
       permissao = settings.authorizationStatus;
@@ -250,13 +240,10 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
             _ultimoTokenRegistrado = null;
           }
         } else {
-          if (_sessao?.token != sessaoToken ||
-              _sessao?.autenticado != true ||
-              token != novo) {
+          if (_sessao?.token != sessaoToken || _sessao?.autenticado != true || token != novo) {
             return;
           }
-          if (_ultimaSessaoRegistrada != sessaoToken ||
-              _ultimoTokenRegistrado != novo) {
+          if (_ultimaSessaoRegistrada != sessaoToken || _ultimoTokenRegistrado != novo) {
             await _api.registrar(sessaoToken, novo);
             _ultimaSessaoRegistrada = sessaoToken;
             _ultimoTokenRegistrado = novo;
@@ -279,8 +266,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool _destinatarioValido(Map<String, dynamic> data) {
-    return _sessao?.autenticado == true &&
-        NotificacaoDestino.pertenceA(data, _usuario);
+    return _sessao?.autenticado == true && NotificacaoDestino.pertenceA(data, _usuario);
   }
 
   Future<void> _receber(RemoteMessage mensagem) async {
@@ -288,8 +274,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
     final conversaId = NotificacaoDestino.conversa(mensagem.data);
     if (conversaId != null) {
       try {
-        if ((await Modular.get<ChatRepository>().conversa(conversaId))
-            .silenciada) {
+        if ((await Modular.get<ChatRepository>().conversa(conversaId)).silenciada) {
           return;
         }
       } catch (_) {
@@ -339,10 +324,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> abrirPendente() async {
-    if (!_pronto ||
-        _abrindo ||
-        _pendente == null ||
-        _sessao?.autenticado != true) {
+    if (!_pronto || _abrindo || _pendente == null || _sessao?.autenticado != true) {
       return;
     }
     final data = _pendente!;
@@ -360,9 +342,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
       // A API valida se a conversa pertence ao usuário autenticado.
       final conversa = await Modular.get<ChatRepository>().conversa(id);
       if (sessaoToken == _sessao!.token && _sessao!.autenticado) {
-        unawaited(
-          Modular.to.pushNamed('/chat/', arguments: ChatArgs(conversa)),
-        );
+        unawaited(Modular.to.pushNamed('/chat/', arguments: ChatArgs(conversa)));
       }
     } catch (_) {
       if (sessaoToken == _sessao!.token && _sessao!.autenticado) {

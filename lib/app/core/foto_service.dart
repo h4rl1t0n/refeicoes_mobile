@@ -44,18 +44,15 @@ class FotoService {
     try {
       final response = await client.post(
         'imagens',
-        data: FormData.fromMap({
-          'arquivo': await MultipartFile.fromFile(
-            foto.path,
-            filename: foto.name,
-          ),
-        }),
+        data: FormData.fromMap({'arquivo': await MultipartFile.fromFile(foto.path, filename: foto.name)}),
       );
       return (response.data as Map)['url'] as String;
     } on DioException catch (e) {
       final data = e.response?.data;
       throw Exception(
-        data is Map && data['message'] is String ? data['message'] : 'Não foi possível enviar a foto. Verifique a conexão e tente novamente.',
+        data is Map && data['message'] is String
+            ? data['message']
+            : 'Não foi possível enviar a foto. Verifique a conexão e tente novamente.',
       );
     }
   }
