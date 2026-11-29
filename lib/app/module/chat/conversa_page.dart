@@ -2,6 +2,9 @@ import '../../config/theme/components/avatar_usuario.dart';
 
 import 'dart:async';
 import 'dart:math';
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -15,6 +18,7 @@ import '../../models/receita/receita_response_dto.dart';
 import '../../repository/chat/chat_repository.dart';
 import 'chat_args.dart';
 import 'selecionar_receita_chat.dart';
+import 'foto_chat.dart';
 
 class ConversaPage extends StatefulWidget {
   final ChatArgs args;
@@ -32,6 +36,9 @@ class _ConversaPageState extends State<ConversaPage>
   StreamSubscription<ChatSinal>? assinatura;
   late ChatConversa conversa;
   ReceitaResponseDTO? receita;
+  XFile? foto;
+  ChatMensagem? respondendo;
+  bool escolhendoFoto = false, mutando = false;
   List<ChatMensagem> mensagens = [];
   bool carregando = true,
       enviando = false,
@@ -203,7 +210,9 @@ class _ConversaPageState extends State<ConversaPage>
   }
 
   Future<void> enviar() async {
-    if (enviando || (texto.text.trim().isEmpty && receita == null)) {
+    if (enviando ||
+        escolhendoFoto ||
+        (texto.text.trim().isEmpty && receita == null && foto == null)) {
       return;
     }
     final id = clientePendente ??= uuid();
@@ -212,12 +221,21 @@ class _ConversaPageState extends State<ConversaPage>
       erroEnvio = null;
     });
     try {
-      final mensagem = await repo.enviar(
-        conversa.id,
-        clienteId: id,
-        texto: texto.text.trim(),
-        receitaId: receita?.id,
-      );
+      final mensagem = foto != null
+          ? await repo.enviarFoto(
+              conversa.id,
+              clienteId: id,
+              foto: foto!,
+              texto: texto.text.trim(),
+              respostaId: respondendo?.id,
+            )
+          : await repo.enviar(
+              conversa.id,
+              clienteId: id,
+              texto: texto.text.trim(),
+              receitaId: receita?.id,
+              respostaId: respondendo?.id,
+            );
       if (!mounted) {
         return;
       }
@@ -229,6 +247,8 @@ class _ConversaPageState extends State<ConversaPage>
         mensagens = mapa.values.toList()..sort((a, b) => b.id.compareTo(a.id));
         texto.clear();
         receita = null;
+        foto = null;
+        respondendo = null;
         clientePendente = null;
       });
       realtime.mudou(conversa.id);
@@ -261,10 +281,94 @@ class _ConversaPageState extends State<ConversaPage>
     if (escolhida != null && mounted) {
       setState(() {
         receita = escolhida;
+        foto = null;
         clientePendente = null;
         erroEnvio = null;
       });
     }
+  }
+
+  Future<void> escolherFoto() async {
+    if (enviando || escolhendoFoto) return;
+    final origem = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Tirar foto'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Escolher da galeria'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (origem == null || !mounted) return;
+    setState(() => escolhendoFoto = true);
+    try {
+      final escolhida = await ImagePicker().pickImage(
+        source: origem,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+        requestFullMetadata: false,
+      );
+      if (escolhida != null && mounted) {
+        if (await escolhida.length() > 8 * 1024 * 1024) {
+          throw const ChatException('Escolha uma foto de até 8 MB.');
+        }
+        if (mounted) {
+          setState(() {
+            foto = escolhida;
+            receita = null;
+            clientePendente = null;
+            erroEnvio = null;
+          });
+        }
+      }
+    } catch (_) {
+      avisar(
+        'Não foi possível selecionar a foto. Verifique a permissão da câmera ou galeria e tente novamente.',
+      );
+    } finally {
+      if (mounted) setState(() => escolhendoFoto = false);
+    }
+  }
+
+  Future<void> silenciar() async {
+    if (mutando) return;
+    setState(() => mutando = true);
+    try {
+      final atual = await repo.silenciar(conversa.id, !conversa.silenciada);
+      if (mounted) {
+        setState(() => conversa = atual);
+        realtime.mudou(conversa.id);
+        avisar(
+          atual.silenciada
+              ? 'Conversa silenciada. Você continuará recebendo as mensagens.'
+              : 'Notificações da conversa ativadas.',
+        );
+      }
+    } catch (e) {
+      avisar(e.toString());
+    } finally {
+      if (mounted) setState(() => mutando = false);
+    }
+  }
+
+  void responder(ChatMensagem mensagem) {
+    if (enviando || escolhendoFoto) return;
+    setState(() {
+      respondendo = mensagem;
+      clientePendente = null;
+      erroEnvio = null;
+    });
   }
 
   Future<void> abrirReceita(ChatReceita cartao) async {
@@ -325,6 +429,42 @@ class _ConversaPageState extends State<ConversaPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (mensagem.resposta case final resposta?)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: cores.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border(
+                      left: BorderSide(color: cores.primary, width: 3),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        resposta.remetenteId == sessao.usuario?['id']
+                            ? 'Você'
+                            : conversa.pessoa.nome,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      Text(
+                        resposta.resumo,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              if (mensagem.fotoUrl != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FotoChat(
+                    conversaId: conversa.id,
+                    mensagemId: mensagem.id,
+                  ),
+                ),
               if (cartao != null)
                 InkWell(
                   onTap: cartao.disponivel ? () => abrirReceita(cartao) : null,
@@ -386,6 +526,12 @@ class _ConversaPageState extends State<ConversaPage>
                       color: cores.primary,
                     ),
                   ],
+                  IconButton(
+                    tooltip: 'Responder mensagem',
+                    onPressed: enviando ? null : () => responder(mensagem),
+                    icon: const Icon(Icons.reply, size: 18),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ],
               ),
             ],
@@ -426,6 +572,17 @@ class _ConversaPageState extends State<ConversaPage>
         ],
       ),
       actions: [
+        IconButton(
+          tooltip: conversa.silenciada
+              ? 'Ativar notificações'
+              : 'Silenciar conversa',
+          onPressed: mutando ? null : silenciar,
+          icon: Icon(
+            conversa.silenciada
+                ? Icons.notifications_off
+                : Icons.notifications_active,
+          ),
+        ),
         IconButton(
           tooltip: 'Atualizar conversa',
           onPressed: sincronizar,
@@ -494,6 +651,54 @@ class _ConversaPageState extends State<ConversaPage>
               icon: const Icon(Icons.arrow_downward),
               label: const Text('Ir para as novas mensagens'),
             ),
+          if (respondendo != null)
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              child: ListTile(
+                leading: const Icon(Icons.reply),
+                title: Text(
+                  'Respondendo a ${respondendo!.remetenteId == sessao.usuario?['id'] ? 'você' : conversa.pessoa.nome}',
+                ),
+                subtitle: Text(
+                  respondendo!.resumo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: IconButton(
+                  tooltip: 'Cancelar resposta',
+                  onPressed: enviando
+                      ? null
+                      : () => setState(() {
+                          respondendo = null;
+                          clientePendente = null;
+                        }),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ),
+          if (foto != null)
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              child: ListTile(
+                leading: Image.file(
+                  File(foto!.path),
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                ),
+                title: const Text('Foto pronta para enviar'),
+                trailing: IconButton(
+                  tooltip: 'Remover foto',
+                  onPressed: enviando
+                      ? null
+                      : () => setState(() {
+                          foto = null;
+                          clientePendente = null;
+                        }),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ),
           if (receita != null)
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -532,8 +737,15 @@ class _ConversaPageState extends State<ConversaPage>
               children: [
                 IconButton(
                   tooltip: 'Compartilhar receita',
-                  onPressed: enviando ? null : escolherReceita,
+                  onPressed: enviando || escolhendoFoto
+                      ? null
+                      : escolherReceita,
                   icon: const Icon(Icons.restaurant_menu),
+                ),
+                IconButton(
+                  tooltip: 'Enviar foto',
+                  onPressed: enviando || escolhendoFoto ? null : escolherFoto,
+                  icon: const Icon(Icons.add_a_photo),
                 ),
                 Expanded(
                   child: TextField(
@@ -555,7 +767,7 @@ class _ConversaPageState extends State<ConversaPage>
                 const SizedBox(width: 8),
                 IconButton.filled(
                   tooltip: 'Enviar mensagem',
-                  onPressed: enviando ? null : enviar,
+                  onPressed: enviando || escolhendoFoto ? null : enviar,
                   icon: enviando
                       ? const SizedBox(
                           width: 18,

@@ -5,14 +5,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SessaoService extends ChangeNotifier {
   final FlutterSecureStorage storage;
-  SessaoService({FlutterSecureStorage? storage})
-    : storage = storage ?? const FlutterSecureStorage();
+  SessaoService({FlutterSecureStorage? storage}) : storage = storage ?? const FlutterSecureStorage();
   String? token;
   Map<String, dynamic>? usuario;
   DateTime? expiraEm;
   Future<void>? _restauro;
-  bool get autenticado =>
-      token != null && (expiraEm?.isAfter(DateTime.now()) ?? false);
+  bool get autenticado => token != null && (expiraEm?.isAfter(DateTime.now()) ?? false);
   Future<void> restaurar() => _restauro ??= _restaurar();
   Future<void> _restaurar() async {
     try {
@@ -49,11 +47,7 @@ class SessaoService extends ChangeNotifier {
   Future<void> atualizarUsuario(Map<String, dynamic> conta) async {
     if (token == null || expiraEm == null) return;
     final tokenAtual = token;
-    await salvar({
-      'token': tokenAtual,
-      'expiraEm': expiraEm!.toUtc().toIso8601String(),
-      'usuario': conta,
-    });
+    await salvar({'token': tokenAtual, 'expiraEm': expiraEm!.toUtc().toIso8601String(), 'usuario': conta});
   }
 
   Future<void> limpar() async {

@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../config/theme/components/avatar_usuario.dart';
 import '../../config/theme/theme_controller.dart';
 import '../../core/sessao_service.dart';
+import '../../core/notificacoes_service.dart';
 import '../../repository/auth/auth_repository.dart';
 
 class ContaPage extends StatefulWidget {
@@ -22,7 +23,11 @@ class _ContaPageState extends State<ContaPage> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.')),
+          const SnackBar(
+            content: Text(
+              'Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.',
+            ),
+          ),
         );
       }
     } finally {
@@ -57,10 +62,15 @@ class _ContaPageState extends State<ContaPage> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
-                Text(usuario?['email'] as String? ?? '', textAlign: TextAlign.center),
+                Text(
+                  usuario?['email'] as String? ?? '',
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
-                  onPressed: saindo ? null : () => Modular.to.pushNamed('/perfil/'),
+                  onPressed: saindo
+                      ? null
+                      : () => Modular.to.pushNamed('/perfil/'),
                   icon: const Icon(Icons.edit),
                   label: const Text('Editar perfil'),
                 ),
@@ -75,12 +85,28 @@ class _ContaPageState extends State<ContaPage> {
                     builder: (context, _) => ListTile(
                       leading: const Icon(Icons.palette),
                       title: const Text('Aparência'),
-                      subtitle: Text('${ThemeController.instance.descricao} · ${ThemeController.instance.paleta.nome}'),
+                      subtitle: Text(
+                        '${ThemeController.instance.descricao} · ${ThemeController.instance.paleta.nome}',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Modular.to.pushNamed('/aparencia/'),
                     ),
                   ),
                 ),
+                if (NotificacoesService.instance.android) ...[
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.notifications),
+                      title: const Text('Notificações'),
+                      subtitle: const Text(
+                        'Permissão e teste neste dispositivo',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Modular.to.pushNamed('/notificacoes/'),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Card(
                   child: ListTile(

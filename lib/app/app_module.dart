@@ -6,6 +6,7 @@ import 'module/chat/conversa_page.dart';
 import 'module/chat/chat_args.dart';
 import 'models/receita/receita_response_dto.dart';
 import 'core/conta_guard.dart';
+import 'module/conta/notificacoes_page.dart';
 import 'module/conta/entrar_page.dart';
 import 'module/conta/conta_page.dart';
 import 'module/conta/editar_perfil_page.dart';
@@ -34,6 +35,11 @@ class AppModule extends Module {
     r.child(
       '/aparencia/',
       child: (_) => const AparenciaPage(),
+      guards: [ContaGuard()],
+    );
+    r.child(
+      '/notificacoes/',
+      child: (_) => const NotificacoesPage(),
       guards: [ContaGuard()],
     );
     r.child('/sobre/', child: (_) => const SobrePage());

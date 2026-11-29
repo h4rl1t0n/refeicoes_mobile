@@ -191,7 +191,16 @@ class _ConversasPageState extends State<ConversasPage> {
                     nome: conversa.pessoa.nome,
                     fotoUrl: conversa.pessoa.fotoUrl,
                   ),
-                  title: Text(conversa.pessoa.nome),
+                  title: Row(
+                    children: [
+                      Expanded(child: Text(conversa.pessoa.nome)),
+                      if (conversa.silenciada)
+                        const Tooltip(
+                          message: 'Conversa silenciada',
+                          child: Icon(Icons.notifications_off, size: 18),
+                        ),
+                    ],
+                  ),
                   subtitle: Text(
                     conversa.ultimaMensagem?.resumo ?? 'Diga olá!',
                     maxLines: 2,

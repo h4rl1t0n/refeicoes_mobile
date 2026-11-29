@@ -1,0 +1,21 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "receitas-cc2bd",
+          "appId": "1:929225540009:android:2b4f37337da8afcd3a44b8",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "receitas-cc2bd",
+          "configurations": {
+            "android": "1:929225540009:android:2b4f37337da8afcd3a44b8"
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,18 +4,14 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../app_module.dart';
 import '../../../models/categoria/categoria_response_dto.dart';
 import '../categoria_controller.dart';
+import 'editar_categoria_dialog.dart';
 import 'remover_categoria_dialog.dart';
 import 'resumo_categoria.dart';
-import 'editar_categoria_dialog.dart';
 
 class OpcoesCategoriaBootomSheet extends StatelessWidget {
   final CategoriaController controller;
   final CategoriaResponseDTO categoria;
-  const OpcoesCategoriaBootomSheet({
-    super.key,
-    required this.categoria,
-    required this.controller,
-  });
+  const OpcoesCategoriaBootomSheet({super.key, required this.categoria, required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -38,15 +34,11 @@ class OpcoesCategoriaBootomSheet extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   Navigator.of(context).pop();
-                  await Modular.to.pushNamed(
-                    routeRefeicaoCategoria,
-                    arguments: categoria,
-                  );
+                  await Modular.to.pushNamed(routeRefeicaoCategoria, arguments: categoria);
                   await controller.loadingListCategorias();
                 },
               ),
             ),
-            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ListTile(
@@ -59,10 +51,7 @@ class OpcoesCategoriaBootomSheet extends StatelessWidget {
                   final salvo = await showDialog<bool>(
                     context: context,
                     barrierDismissible: false,
-                    builder: (_) => EditarCategoriaDialog(
-                      categoria: categoria,
-                      controller: controller,
-                    ),
+                    builder: (_) => EditarCategoriaDialog(categoria: categoria, controller: controller),
                   );
                   if (salvo == true && context.mounted) navigator.pop();
                 },
@@ -72,18 +61,12 @@ class OpcoesCategoriaBootomSheet extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: ListTile(
                 leading: Icon(Icons.delete, color: colors.error),
-                title: Text(
-                  'Remover categoria',
-                  style: TextStyle(color: colors.error),
-                ),
+                title: Text('Remover categoria', style: TextStyle(color: colors.error)),
                 onTap: () async {
                   final navigator = Navigator.of(context);
                   final remover = await showDialog<bool>(
                     context: context,
-                    builder: (_) => RemoverCategoriaDialog(
-                      categoria: categoria,
-                      controller: controller,
-                    ),
+                    builder: (_) => RemoverCategoriaDialog(categoria: categoria, controller: controller),
                   );
                   if (remover == true && context.mounted) navigator.pop();
                 },

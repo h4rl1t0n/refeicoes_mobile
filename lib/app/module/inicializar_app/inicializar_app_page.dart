@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../app_module.dart';
 import '../../core/foto_service.dart';
 import '../../core/sessao_service.dart';
+import '../../core/notificacoes_service.dart';
 
 class InicializarAppPage extends StatefulWidget {
   const InicializarAppPage({super.key});
@@ -12,7 +15,8 @@ class InicializarAppPage extends StatefulWidget {
   State<InicializarAppPage> createState() => _InicializarAppPageState();
 }
 
-class _InicializarAppPageState extends State<InicializarAppPage> with SingleTickerProviderStateMixin {
+class _InicializarAppPageState extends State<InicializarAppPage>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _animation;
 
@@ -20,7 +24,10 @@ class _InicializarAppPageState extends State<InicializarAppPage> with SingleTick
   void initState() {
     super.initState();
 
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
     _controller.forward();
 
@@ -29,6 +36,7 @@ class _InicializarAppPageState extends State<InicializarAppPage> with SingleTick
       if (!mounted) return;
       try {
         final sessao = Modular.get<SessaoService>();
+        NotificacoesService.instance.vincular(sessao);
         await sessao.restaurar();
         if (sessao.autenticado) {
           try {
@@ -37,6 +45,7 @@ class _InicializarAppPageState extends State<InicializarAppPage> with SingleTick
         }
         if (mounted) {
           Modular.to.navigate(sessao.autenticado ? routeCategoria : '/entrar/');
+          unawaited(NotificacoesService.instance.pronto());
         }
       } catch (_) {
         if (mounted) Modular.to.navigate('/entrar/');

@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../app_module.dart';
+import '../../config/theme/components/botao_tema.dart';
 import '../../config/theme/theme.dart' as app_theme;
 import '../../config/theme/theme_controller.dart';
-import '../../config/theme/components/botao_tema.dart';
+import '../../core/notificacoes_service.dart';
 import '../../repository/auth/auth_repository.dart';
 
 class EntrarPage extends StatefulWidget {
@@ -43,7 +46,10 @@ class _EntrarPageState extends State<EntrarPage> {
         senha: senha.text,
         nome: cadastro ? nome.text : null,
       );
-      if (mounted) Modular.to.navigate(routeCategoria);
+      if (mounted) {
+        Modular.to.navigate(routeCategoria);
+        unawaited(NotificacoesService.instance.pronto());
+      }
     } catch (e) {
       if (mounted) {
         setState(() => erro = e.toString().replaceFirst('Exception: ', ''));

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "929225540009",
+    "project_id": "receitas-cc2bd",
+    "storage_bucket": "receitas-cc2bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:929225540009:android:2b4f37337da8afcd3a44b8",
+        "android_client_info": {
+          "package_name": "com.example.refeicoes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACpLNmrSX7f8EQD0Bh25OHJUwsVSLccWs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
