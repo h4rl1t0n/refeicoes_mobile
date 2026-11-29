@@ -5,7 +5,8 @@ import '../../models/receita/receita_response_dto.dart';
 import '../../repository/organizacao/organizacao_repository.dart';
 
 class SelecionarReceitaChat extends StatefulWidget {
-  const SelecionarReceitaChat({super.key});
+  final String titulo;
+  const SelecionarReceitaChat({super.key,this.titulo='Compartilhar receita'});
   @override
   State<SelecionarReceitaChat> createState() => _SelecionarReceitaChatState();
 }
@@ -44,7 +45,7 @@ class _SelecionarReceitaChatState extends State<SelecionarReceitaChat> {
         )
         .toList();
     return AlertDialog(
-      title: const Text('Compartilhar receita'),
+      title: Text(widget.titulo),
       content: SizedBox(
         width: 440,
         height: MediaQuery.sizeOf(context).height * .5,

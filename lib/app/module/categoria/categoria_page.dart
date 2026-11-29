@@ -87,6 +87,11 @@ class _CategoriaPageState extends State<CategoriaPage> with Loader, Messages {
         title: const Text('Meu receituário'),
         actions: [
           const BotaoChat(),
+          PopupMenuButton<String>(
+            tooltip:'Organizar e cozinhar',icon:const Icon(Icons.restaurant),
+            onSelected:(rota)=>Modular.to.pushNamed(rota),
+            itemBuilder:(_)=>const [PopupMenuItem(value:'/cardapio/',child:Text('Cardápio semanal')),PopupMenuItem(value:'/temporizadores/',child:Text('Temporizadores'))],
+          ),
           IconButton(
             tooltip: 'Minha conta',
             onPressed: () => Modular.to.pushNamed('/conta/'),

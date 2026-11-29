@@ -14,6 +14,9 @@ import 'module/conta/aparencia_page.dart';
 import 'module/conta/sobre_page.dart';
 import 'module/organizacao/favoritos_page.dart';
 import 'module/organizacao/lista_compras_page.dart';
+import 'module/organizacao/cardapio_page.dart';
+import 'module/cozinha/preparo_guiado_page.dart';
+import 'module/cozinha/temporizadores_page.dart';
 import 'module/core/core_module.dart';
 import 'module/inicializar_app/inicializar_app_module.dart';
 import 'module/receitas_refeicoes/receitas_refeicoes_module.dart';
@@ -43,6 +46,22 @@ class AppModule extends Module {
       guards: [ContaGuard()],
     );
     r.child('/sobre/', child: (_) => const SobrePage());
+    r.child(
+      '/cardapio/',
+      child: (_) => const CardapioPage(),
+      guards: [ContaGuard()],
+    );
+    r.child(
+      '/temporizadores/',
+      child: (_) => const TemporizadoresPage(),
+      guards: [ContaGuard()],
+    );
+    r.child(
+      '/preparo/',
+      child: (_) =>
+          PreparoGuiadoPage(receita: r.args.data as ReceitaResponseDTO),
+      guards: [ContaGuard()],
+    );
     r.child(
       '/conversas/',
       child: (_) =>

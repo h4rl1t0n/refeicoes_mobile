@@ -7,6 +7,7 @@ import '../../app_module.dart';
 import '../../core/foto_service.dart';
 import '../../core/sessao_service.dart';
 import '../../core/notificacoes_service.dart';
+import '../../core/cozinha_timers.dart';
 
 class InicializarAppPage extends StatefulWidget {
   const InicializarAppPage({super.key});
@@ -37,6 +38,7 @@ class _InicializarAppPageState extends State<InicializarAppPage>
       try {
         final sessao = Modular.get<SessaoService>();
         NotificacoesService.instance.vincular(sessao);
+        CozinhaTimers.instance.vincular(sessao);
         await sessao.restaurar();
         if (sessao.autenticado) {
           try {

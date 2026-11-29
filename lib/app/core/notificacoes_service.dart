@@ -44,6 +44,40 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
   bool _desregistrando = false;
   final _recebidas = <String>{};
 
+  Future<void>? _locaisProntos;
+  Future<void> prepararLocais() async {
+    final tarefa = _locaisProntos ??= _prepararLocais();
+    try {
+      await tarefa;
+    } catch (_) {
+      if (identical(tarefa, _locaisProntos)) _locaisProntos = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _prepararLocais() async {
+    await _locais.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_notificacao'),
+      ),
+      onDidReceiveNotificationResponse: (resposta) {
+        _abrirPayload(resposta.payload);
+      },
+    );
+    await _locais
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()!
+        .createNotificationChannel(
+          const AndroidNotificationChannel(
+            'mensagens',
+            'Mensagens',
+            description: 'Novas mensagens e receitas compartilhadas',
+            importance: Importance.high,
+          ),
+        );
+  }
+
   Future<void> inicializar() async {
     if (!android || inicializado) return;
     final tarefa = _inicializacao ??= _inicializar();
@@ -54,29 +88,10 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _inicializar() async {
     if (!android || inicializado) return;
     try {
+      await prepararLocais();
       await Firebase.initializeApp(options: DefaultFirebaseOptions.android);
       await FirebaseMessaging.instance.setAutoInitEnabled(false);
       FirebaseMessaging.onBackgroundMessage(receberMensagemEmSegundoPlano);
-      await _locais.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('ic_notificacao'),
-        ),
-        onDidReceiveNotificationResponse: (resposta) {
-          _abrirPayload(resposta.payload);
-        },
-      );
-      await _locais
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()!
-          .createNotificationChannel(
-            const AndroidNotificationChannel(
-              'mensagens',
-              'Mensagens',
-              description: 'Novas mensagens e receitas compartilhadas',
-              importance: Importance.high,
-            ),
-          );
       final inicial = await FirebaseMessaging.instance.getInitialMessage();
       if (inicial != null) _pendente = inicial.data;
       final local = await _locais.getNotificationAppLaunchDetails();
@@ -159,7 +174,11 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
         .then((_) async {
           if (!inicializado) return;
           if (anterior != null) {
-            await _locais.cancelAll();
+            for (final aviso in await _locais.getActiveNotifications()) {
+              if (aviso.channelId == 'mensagens' && aviso.id != null) {
+                await _locais.cancel(id: aviso.id!, tag: aviso.tag);
+              }
+            }
             await _desregistrar();
           }
           if (usuario != null && usuario == _usuario) {
@@ -284,7 +303,7 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
     final aviso = mensagem.notification;
     if (aviso == null) return;
     await _locais.show(
-      id: (id ?? DateTime.now().toIso8601String()).hashCode & 0x7fffffff,
+      id: (id ?? DateTime.now().toIso8601String()).hashCode & 0x3fffffff,
       title: aviso.title ?? 'Minhas Receitas',
       body: aviso.body,
       notificationDetails: const NotificationDetails(
@@ -329,6 +348,10 @@ class NotificacoesService extends ChangeNotifier with WidgetsBindingObserver {
     final data = _pendente!;
     _pendente = null;
     if (!_destinatarioValido(data)) return;
+    if (data['tipo'] == 'temporizador') {
+      unawaited(Modular.to.pushNamed('/temporizadores/'));
+      return;
+    }
     final id = NotificacaoDestino.conversa(data);
     if (id == null) return;
     _abrindo = true;

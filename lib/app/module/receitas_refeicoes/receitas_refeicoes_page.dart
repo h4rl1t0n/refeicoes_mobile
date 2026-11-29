@@ -154,6 +154,8 @@ class _ReceitasRefeicoesPageState extends State<ReceitasRefeicoesPage>
                       ),
                       const SizedBox(height: 16),
                       InformacoesReceita(receita: receita),
+                      const SizedBox(height:16),
+                      FilledButton.icon(onPressed:receita.id==null?null:()=>Modular.to.pushNamed('/preparo/',arguments:receita),icon:const Icon(Icons.play_circle),label:const Text('Iniciar preparo guiado')),
                       if (receita.descricao?.trim().isNotEmpty ?? false) ...[
                         const SizedBox(height: 20),
                         Text(
