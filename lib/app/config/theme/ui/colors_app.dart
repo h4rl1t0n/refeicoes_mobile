@@ -9,9 +9,9 @@ class ColorsApp {
     return _instance!;
   }
 
-  Color get primary => Colors.blueGrey;
-  Color get secondary => Colors.teal;
-  Color get terciary => const Color(0xFF485d92);
+  Color get primary => const Color(0xFF6B7A8F); // Azul acinzentado suave
+  Color get secondary => const Color(0xFF7A9D8E); // Verde suave dessaturado
+  Color get terciary => const Color(0xFFF2EFEA); // Creme neutro
 }
 
 extension ColorsAppExceptions on BuildContext {

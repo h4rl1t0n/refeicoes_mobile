@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../app_module.dart';
-import '../../../config/exetension/extension.dart';
+import '../../../config/theme/components/botao_favorito.dart';
+import '../../../config/theme/components/imagem_remota.dart';
+import '../../../config/theme/components/resumo_receita.dart';
 import '../../../models/receita/receita_response_dto.dart';
 import '../refeicoes_categoria_controller.dart';
 import 'opcoes_refeicao_bootom_sheet.dart';
@@ -11,7 +13,11 @@ class ItemRefeicoes extends StatefulWidget {
   final RefeicoesCategoriaController controller;
   final ReceitaResponseDTO receita;
 
-  const ItemRefeicoes({super.key, required this.receita, required this.controller});
+  const ItemRefeicoes({
+    super.key,
+    required this.receita,
+    required this.controller,
+  });
 
   @override
   State<ItemRefeicoes> createState() => _ItemRefeicoesState();
@@ -23,102 +29,92 @@ class _ItemRefeicoesState extends State<ItemRefeicoes> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        abrirTelaReceitaRefeicao();
-      },
-      onDoubleTap: () {
-        abrirOpcoesRefeicaoBootomSheet();
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.5)),
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-              child: Image.network(
-                receita.imagemUrl ?? '',
-                height: 180,
+    final theme = Theme.of(context);
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            children: [
+              SizedBox(
+                height: 210,
                 width: double.infinity,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-
-                  return Center(
-                    child: SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.grey.shade600),
-                        value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: const Icon(Icons.image_not_supported_outlined, size: 80),
-                      ),
-                      Divider(height: 0, color: Colors.grey.withValues(alpha: 0.5)),
-                    ],
-                  );
-                },
+                child: ImagemRemota(url: receita.imagemUrl),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12.0),
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: abrirTelaReceitaRefeicao,
+                    onLongPress: abrirOpcoesRefeicaoBootomSheet,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 12,
+                left: 12,
+                child: BotaoFavorito(receita: receita),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: IconButton.filledTonal(
+                  tooltip: 'Opções da refeição',
+                  onPressed: abrirOpcoesRefeicaoBootomSheet,
+                  icon: const Icon(Icons.more_horiz),
+                ),
+              ),
+            ],
+          ),
+          InkWell(
+            onTap: abrirTelaReceitaRefeicao,
+            onLongPress: abrirOpcoesRefeicaoBootomSheet,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
               child: Column(
-                spacing: 8,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.receita.titulo ?? '-', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        spacing: 5,
-                        children: [const Icon(Icons.schedule, size: 16), Text('${widget.receita.tempoPreparo} min')],
-                      ),
-                      Row(
-                        spacing: 5,
-                        children: [
-                          const Icon(Icons.work, size: 16),
-                          Text(widget.receita.dificuldade?.toLowerCase().capitalize() ?? '-'),
-                        ],
-                      ),
-                    ],
+                  Text(
+                    receita.titulo ?? 'Refeição',
+                    style: theme.textTheme.titleLarge,
                   ),
+                  if (receita.descricao?.trim().isNotEmpty ?? false) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      receita.descricao!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  InformacoesReceita(receita: receita),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Future<void> abrirTelaReceitaRefeicao() async {
     await Modular.to.pushNamed(routeReceitaRefeicao, arguments: receita);
+    if (mounted) await controller.carregarReceitas();
   }
 
   void abrirOpcoesRefeicaoBootomSheet() async {
     return showModalBottomSheet(
       context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
       builder: (context) {
-        return OpcoesRefeicaoBootomSheet(receita: receita, controller: controller);
+        return OpcoesRefeicaoBootomSheet(
+          receita: receita,
+          controller: controller,
+        );
       },
     );
   }

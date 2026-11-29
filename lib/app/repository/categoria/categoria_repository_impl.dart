@@ -19,7 +19,9 @@ class CategoriaRepositoryImpl implements CategoriaRepository {
       final response = await client.get('categorias');
 
       if (response.statusCode == 200) {
-        final result = (response.data as List).map((categoria) => CategoriaResponseDTO.fromJson(categoria)).toList();
+        final result = (response.data as List)
+            .map((categoria) => CategoriaResponseDTO.fromJson(categoria))
+            .toList();
         return Success(result);
       }
 
@@ -30,9 +32,14 @@ class CategoriaRepositoryImpl implements CategoriaRepository {
   }
 
   @override
-  Future<Result<CategoriaResponseDTO, Failure>> createCategoria({required CategoriaModel categoria}) async {
+  Future<Result<CategoriaResponseDTO, Failure>> createCategoria({
+    required CategoriaModel categoria,
+  }) async {
     try {
-      final response = await client.post('categorias', data: categoria.toJson());
+      final response = await client.post(
+        'categorias',
+        data: categoria.toJson(),
+      );
 
       if (response.statusCode == 201) {
         final result = CategoriaResponseDTO.fromJson(response.data);
@@ -46,7 +53,39 @@ class CategoriaRepositoryImpl implements CategoriaRepository {
   }
 
   @override
-  Future<Result<bool, Failure>> deleteCategoriaById({required int idCategoria}) async {
+  Future<Result<CategoriaResponseDTO, Failure>> updateCategoria({
+    required int idCategoria,
+    required CategoriaModel categoria,
+  }) async {
+    try {
+      final response = await client.put(
+        'categorias/$idCategoria',
+        data: categoria.toJson(),
+      );
+      if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
+        return Success(CategoriaResponseDTO.fromJson(response.data));
+      }
+      return Error(
+        DioFailure(message: 'Não foi possível atualizar a categoria'),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      return Error(
+        DioFailure(
+          message: status == 404
+              ? 'Categoria não encontrada. Atualize a lista e tente novamente.'
+              : status == 405 || status == 501
+              ? 'A API ainda não oferece edição de categorias.'
+              : 'Não foi possível atualizar a categoria. Tente novamente.',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<bool, Failure>> deleteCategoriaById({
+    required int idCategoria,
+  }) async {
     try {
       final response = await client.delete('categorias/$idCategoria');
 
@@ -56,7 +95,9 @@ class CategoriaRepositoryImpl implements CategoriaRepository {
 
       return Error(DioFailure(message: response.data['message'] as String));
     } on DioException catch (_) {
-      return Error(DioFailure(message: 'Erro ao remover categoria: $idCategoria'));
+      return Error(
+        DioFailure(message: 'Erro ao remover categoria: $idCategoria'),
+      );
     }
   }
 }

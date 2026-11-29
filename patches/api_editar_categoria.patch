@@ -1,0 +1,71 @@
+--- a/src/main/java/com/harliton/refeicoes_api/controller/CategoriaController.java
++++ b/src/main/java/com/harliton/refeicoes_api/controller/CategoriaController.java
+@@ -8,6 +8,9 @@
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.PutMapping;
++import jakarta.validation.Valid;
++import com.harliton.refeicoes_api.dto.CategoriaUpdateDTO;
+ import org.springframework.web.bind.annotation.RequestBody;
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import org.springframework.web.bind.annotation.ResponseStatus;
+@@ -47,6 +50,11 @@
+           return new ResponseEntity<>(novaCategoria, HttpStatus.CREATED);
+      }
+ 
++     @PutMapping("/{id}")
++     public CategoriaDTO editarCategoria(@PathVariable Long id, @Valid @RequestBody CategoriaUpdateDTO dto) {
++          return categoriaService.updateCategoria(id, dto);
++     }
++
+      @DeleteMapping("/{id}")
+      @ResponseStatus(HttpStatus.NO_CONTENT)
+      public void deletarCategoria(@PathVariable Long id) {
+--- a/src/main/java/com/harliton/refeicoes_api/service/CategoriaService.java
++++ b/src/main/java/com/harliton/refeicoes_api/service/CategoriaService.java
+@@ -4,6 +4,8 @@
+ import java.util.stream.Collectors;
+ 
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++import com.harliton.refeicoes_api.dto.CategoriaUpdateDTO;
+ 
+ import com.harliton.refeicoes_api.dto.CategoriaCreateDTO;
+ import com.harliton.refeicoes_api.dto.CategoriaDTO;
+@@ -65,6 +67,16 @@
+           return convertToCategoriaDTO(categoriaSalva);
+      }
+ 
++     @Transactional
++     public CategoriaDTO updateCategoria(Long id, CategoriaUpdateDTO dto) {
++          Categoria categoria = categoriaRepository.findById(id)
++                    .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
++          categoria.setTitulo(dto.getTitulo().trim());
++          categoria.setDescricao(dto.getDescricao().trim());
++          categoria.setImagemUrl(dto.getImagemUrl().trim());
++          return convertToCategoriaDTO(categoriaRepository.save(categoria));
++     }
++
+      public void deleteCategoria(Long id) {
+           Categoria categoria = categoriaRepository.findById(id)
+                     .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
+--- /dev/null
++++ b/src/main/java/com/harliton/refeicoes_api/dto/CategoriaUpdateDTO.java
+@@ -0,0 +1,16 @@
++package com.harliton.refeicoes_api.dto;
++
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.Pattern;
++import lombok.Data;
++
++@Data
++public class CategoriaUpdateDTO {
++     @NotBlank
++     private String titulo;
++     @NotBlank
++     private String descricao;
++     @NotBlank
++     @Pattern(regexp = "(?i)^https?://[^\\s/]+(?:/[^\\s]*)?$", message = "Informe uma URL HTTP ou HTTPS válida")
++     private String imagemUrl;
++}

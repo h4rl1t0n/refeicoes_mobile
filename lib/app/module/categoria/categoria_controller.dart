@@ -71,8 +71,33 @@ abstract class CategoriaControllerBase with Store {
     );
   }
 
+  Future<String?> editarCategoria({
+    required int idCategoria,
+    required CategoriaModel categoria,
+  }) async {
+    String? erro;
+    await handleApiCall(
+      categoriaRepository.updateCategoria(
+        idCategoria: idCategoria,
+        categoria: categoria,
+      ),
+      onSuccess: (result) {
+        final index = _listCategorias.indexWhere(
+          (item) => item.id == idCategoria,
+        );
+        if (index >= 0) {
+          runInAction(() => _listCategorias[index] = result);
+        }
+      },
+      onError: (message) => erro = message,
+    );
+    return erro;
+  }
+
   @action
-  Future<void> removerCategoriaPorId({required CategoriaResponseDTO categoria}) async {
+  Future<void> removerCategoriaPorId({
+    required CategoriaResponseDTO categoria,
+  }) async {
     _errorMessage = null;
     _successMessage = null;
 

@@ -19,14 +19,17 @@ class RefeicoesCategoriaPage extends StatefulWidget {
   State<RefeicoesCategoriaPage> createState() => _RefeicoesCategoriaPageState();
 }
 
-class _RefeicoesCategoriaPageState extends State<RefeicoesCategoriaPage> with Loader, Messages {
+class _RefeicoesCategoriaPageState extends State<RefeicoesCategoriaPage>
+    with Loader, Messages {
   final controller = Modular.get<RefeicoesCategoriaController>();
   CategoriaResponseDTO get categoria => widget.categoria;
   List<ReactionDisposer> _disposers = [];
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _setupReactions());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _setupReactions();
+    });
     super.initState();
   }
 
@@ -54,10 +57,8 @@ class _RefeicoesCategoriaPageState extends State<RefeicoesCategoriaPage> with Lo
             break;
         }
       }),
-      when((_) => controller.listReceitas.isEmpty, () async {
-        await controller.carregarReceitas();
-      }),
     ];
+    await controller.carregarReceitas();
   }
 
   @override
@@ -72,65 +73,123 @@ class _RefeicoesCategoriaPageState extends State<RefeicoesCategoriaPage> with Lo
     }
   }
 
+  void _adicionar() => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AdicionarRefeicaoCategoriaDialog(controller: controller),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(categoria.titulo ?? '-')),
-      body: Padding(
-        padding: const EdgeInsets.all(10.0),
+      appBar: AppBar(title: Text(categoria.titulo ?? 'Refeições')),
+      body: SafeArea(
         child: Observer(
-          builder: (context) {
-            if (controller.listReceitas.isEmpty && controller.status == PageStatus.loaded) {
-              return Center(
-                child: Text(
-                  textAlign: TextAlign.center,
-                  'Nenhuma receita disponível para a categoria\n${categoria.titulo ?? ''}',
-                  style: TextStyle(fontSize: 16, color: Colors.black),
-                ),
-              );
-            }
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 5,
-              children: [
-                Text(
-                  categoria.descricao ?? '-',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.justify,
-                ),
-                Flexible(
-                  child: RefreshIndicator(
-                    onRefresh: () async {
-                      await controller.carregarReceitas();
-                    },
-                    child: ListView.builder(
-                      padding: EdgeInsets.only(bottom: 100),
-                      itemCount: controller.listReceitas.length,
-                      itemBuilder: (context, index) {
-                        final receita = controller.listReceitas[index];
-                        return ItemRefeicoes(receita: receita, controller: controller);
-                      },
+          builder: (_) {
+            final receitas = controller.listReceitas.toList();
+            final erro = controller.status == PageStatus.error;
+            return RefreshIndicator(
+              onRefresh: controller.carregarReceitas,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('À mesa.', style: theme.textTheme.headlineLarge),
+                          const SizedBox(height: 8),
+                          Text(
+                            categoria.descricao ??
+                                'Escolha o próximo sabor do seu dia.',
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            '${receitas.length} ${receitas.length == 1 ? 'refeição' : 'refeições'}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  if (receitas.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 24, 32, 104),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              erro ? Icons.cloud_off : Icons.ramen_dining,
+                              size: 56,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              erro
+                                  ? 'Não foi possível carregar'
+                                  : 'Um novo sabor começa aqui',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              erro
+                                  ? 'Verifique sua conexão e tente novamente.'
+                                  : 'Adicione a primeira refeição desta categoria.',
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 24),
+                            OutlinedButton.icon(
+                              onPressed: erro
+                                  ? controller.carregarReceitas
+                                  : _adicionar,
+                              icon: Icon(erro ? Icons.refresh : Icons.add),
+                              label: Text(
+                                erro
+                                    ? 'Tentar novamente'
+                                    : 'Adicionar refeição',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 104),
+                      sliver: SliverList.separated(
+                        itemCount: receitas.length,
+                        separatorBuilder: (_, index) =>
+                            const SizedBox(height: 20),
+                        itemBuilder: (_, index) => Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: ItemRefeicoes(
+                              receita: receitas[index],
+                              controller: controller,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             );
           },
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        label: Text('Nova Refeição'),
+        onPressed: _adicionar,
         icon: const Icon(Icons.add),
-        onPressed: () {
-          showDialog(
-            barrierDismissible: false,
-            context: context,
-            builder: (context) {
-              return AdicionarRefeicaoCategoriaDialog(controller: controller);
-            },
-          );
-        },
+        label: const Text('Nova refeição'),
       ),
     );
   }

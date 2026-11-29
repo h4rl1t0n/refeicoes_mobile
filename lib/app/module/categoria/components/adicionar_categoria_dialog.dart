@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:validatorless/validatorless.dart';
 
-import '../../../config/theme/components/seletor_imagens.dart';
+import '../../../config/theme/components/escolher_imagem.dart';
 import '../../../models/categoria/categoria_model.dart';
 import '../categoria_controller.dart';
+import 'imagem_categoria.dart';
 
 class AdicionarCategoriaDialog extends StatefulWidget {
   final CategoriaController controller;
   const AdicionarCategoriaDialog({super.key, required this.controller});
 
   @override
-  State<AdicionarCategoriaDialog> createState() => _AdicionarCategoriaDialogState();
+  State<AdicionarCategoriaDialog> createState() =>
+      _AdicionarCategoriaDialogState();
 }
 
 class _AdicionarCategoriaDialogState extends State<AdicionarCategoriaDialog> {
@@ -35,6 +36,8 @@ class _AdicionarCategoriaDialogState extends State<AdicionarCategoriaDialog> {
 
   @override
   void dispose() {
+    controller.setImage(null);
+    controller.setImageError(false);
     tituloTEC.dispose();
     descricaoTEC.dispose();
     super.dispose();
@@ -42,102 +45,158 @@ class _AdicionarCategoriaDialogState extends State<AdicionarCategoriaDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AlertDialog(
-      title: const Text('Nova Categoria'),
+      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              Icons.create_new_folder,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text('Nova categoria', style: theme.textTheme.titleLarge),
+          ),
+        ],
+      ),
+      scrollable: true,
       content: SizedBox(
-        width: MediaQuery.of(context).size.width,
+        width: 400,
         child: Form(
           key: formKey,
-          child: Observer(
-            builder: (context) => ListView(
-              shrinkWrap: true,
-              children: [
-                TextFormField(
-                  controller: tituloTEC,
-                  onTapOutside: (event) => FocusScope.of(context).unfocus(),
-                  decoration: const InputDecoration(labelText: 'Nome da Categoria'),
-                  validator: Validatorless.required('O nome da categoria é obrigatório'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Organize suas refeições com um nome e uma imagem de capa.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-
-                const SizedBox(height: 12),
-
-                TextFormField(
-                  maxLines: 3,
-                  controller: descricaoTEC,
-                  onTapOutside: (event) => FocusScope.of(context).unfocus(),
-                  decoration: const InputDecoration(labelText: 'Descrição da Categoria', alignLabelWithHint: true),
-                  validator: Validatorless.required('A descrição da categoria é obrigatória'),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: tituloTEC,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                decoration: const InputDecoration(
+                  labelText: 'Nome',
+                  hintText: 'Ex.: Almoço da semana',
                 ),
-
-                if (imagemSelecionada != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(imagemSelecionada!, height: 150, width: double.infinity, fit: BoxFit.cover),
-                    ),
-                  ),
-
-                if (imagemError)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 5),
-                    child: Text(
-                      'Por favor, selecione uma imagem',
-                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
-                    ),
-                  ),
-
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Row(
-                    spacing: 5,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Informe o nome da categoria'
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: descricaoTEC,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                decoration: const InputDecoration(
+                  labelText: 'Descrição',
+                  hintText: 'O que você vai reunir nesta categoria?',
+                  alignLabelWithHint: true,
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Informe a descrição da categoria'
+                    : null,
+              ),
+              const SizedBox(height: 24),
+              Text('Imagem de capa', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Observer(
+                builder: (_) {
+                  final imagem = imagemSelecionada;
+                  final erro = imagemError;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ElevatedButton(
-                        onPressed: () async {
-                          final imageURL = await abrirSeletorDeImagens();
-
-                          if (imageURL != null) {
-                            controller.setImage(imageURL);
-                            controller.setImageError(false);
-                          }
-                        },
-                        child: Icon(Icons.public),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Material(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          child: InkWell(
+                            onTap: selecionarImagem,
+                            child: SizedBox(
+                              height: 180,
+                              child: imagem == null
+                                  ? Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.add_photo_alternate,
+                                          size: 36,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text('Escolher uma imagem'),
+                                      ],
+                                    )
+                                  : ImagemCategoria(url: imagem),
+                            ),
+                          ),
+                        ),
                       ),
-                      ElevatedButton(onPressed: () async {}, child: Icon(Icons.camera_alt)),
+                      if (imagem != null)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: selecionarImagem,
+                            icon: const Icon(Icons.photo_library, size: 18),
+                            label: const Text('Trocar imagem'),
+                          ),
+                        ),
+                      if (erro)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'Selecione uma imagem disponível',
+                            style: TextStyle(
+                              color: theme.colorScheme.error,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                     ],
-                  ),
-                ),
-              ],
-            ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () {
-            Modular.to.pop();
-            controller.setImage(null);
-            controller.setImageError(false);
-          },
+          onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancelar'),
         ),
-        TextButton(
-          onPressed: () async {
-            await salvarCategoria();
-          },
-          child: const Text('Criar'),
+        FilledButton.icon(
+          onPressed: salvarCategoria,
+          icon: const Icon(Icons.add, size: 18),
+          label: const Text('Criar categoria'),
         ),
       ],
     );
   }
 
-  Future<String?> abrirSeletorDeImagens() async {
-    return await showModalBottomSheet<String?>(
-      context: context,
-      builder: (context) {
-        return SeletorImagens();
-      },
-    );
+  Future<void> selecionarImagem() async {
+    FocusScope.of(context).unfocus();
+    final imageURL = await escolherImagem(context);
+    if (!mounted || imageURL == null) return;
+    controller.setImage(imageURL);
+    controller.setImageError(false);
   }
 
   Future<void> salvarCategoria() async {
@@ -151,13 +210,12 @@ class _AdicionarCategoriaDialogState extends State<AdicionarCategoriaDialog> {
     }
 
     if (formIsValid && imageIsValid) {
-      Modular.to.pop();
-
       final categoria = CategoriaModel();
-      categoria.titulo = tituloTEC.text;
-      categoria.descricao = descricaoTEC.text;
+      categoria.titulo = tituloTEC.text.trim();
+      categoria.descricao = descricaoTEC.text.trim();
       categoria.imagemUrl = controller.imagemSelecionada;
 
+      Modular.to.pop();
       await controller.criarNovaCategoria(categoria: categoria);
       controller.setImage(null);
     }

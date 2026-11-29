@@ -3,9 +3,10 @@ import 'package:dio/io.dart';
 
 import 'auth_interceptor.dart';
 import 'env.dart';
+import 'sessao_service.dart';
 
 class CustomDio extends DioForNative {
-  CustomDio()
+  CustomDio(SessaoService sessao)
     : super(
         BaseOptions(
           baseUrl: Env.apiURL,
@@ -13,8 +14,9 @@ class CustomDio extends DioForNative {
           receiveTimeout: const Duration(seconds: 90),
           sendTimeout: const Duration(seconds: 90),
           receiveDataWhenStatusError: true,
+          followRedirects: false,
         ),
       ) {
-    interceptors.add(AuthInterceptor());
+    interceptors.add(AuthInterceptor(sessao));
   }
 }

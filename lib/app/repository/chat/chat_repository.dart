@@ -1,0 +1,82 @@
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+
+import '../../models/chat/chat_models.dart';
+import '../../models/receita/receita_response_dto.dart';
+
+class ChatException implements Exception {
+  final String mensagem;
+  const ChatException(this.mensagem);
+  @override
+  String toString() => mensagem;
+}
+
+class ChatRepository {
+  final DioForNative client;
+  ChatRepository(this.client);
+  Future<T> _pedir<T>(
+    Future<Response<dynamic>> Function() pedido,
+    T Function(dynamic) parse,
+  ) async {
+    try {
+      return parse((await pedido()).data);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      throw ChatException(
+        data is Map && data['message'] is String ? data['message'] as String : 'Não foi possível concluir. Verifique a conexão e tente novamente.',
+      );
+    }
+  }
+
+  Map<String, dynamic> _map(dynamic j) => Map<String, dynamic>.from(j as Map);
+  Future<List<ChatPessoa>> pessoas(String busca) => _pedir(
+    () => client.get('chat/pessoas', queryParameters: {'busca': busca.trim()}),
+    (j) => (j as List).map((v) => ChatPessoa.fromJson(_map(v))).toList(),
+  );
+  Future<List<ChatConversa>> conversas({int pagina = 0}) => _pedir(
+    () => client.get('chat/conversas', queryParameters: {'pagina': pagina}),
+    (j) => (j as List).map((v) => ChatConversa.fromJson(_map(v))).toList(),
+  );
+  Future<ChatConversa> abrir(int usuarioId) => _pedir(
+    () => client.post('chat/conversas', data: {'usuarioId': usuarioId}),
+    (j) => ChatConversa.fromJson(_map(j)),
+  );
+  Future<ChatConversa> conversa(int id) => _pedir(
+    () => client.get('chat/conversas/$id'),
+    (j) => ChatConversa.fromJson(_map(j)),
+  );
+  Future<List<ChatMensagem>> mensagens(int id, {int? antes}) => _pedir(
+    () => client.get(
+      'chat/conversas/$id/mensagens',
+      queryParameters: {'antes': ?antes},
+    ),
+    (j) => (j as List).map((v) => ChatMensagem.fromJson(_map(v))).toList(),
+  );
+  Future<ChatMensagem> enviar(
+    int id, {
+    required String clienteId,
+    String? texto,
+    int? receitaId,
+  }) => _pedir(
+    () => client.post(
+      'chat/conversas/$id/mensagens',
+      data: {'clienteId': clienteId, 'texto': texto, 'receitaId': receitaId},
+    ),
+    (j) => ChatMensagem.fromJson(_map(j)),
+  );
+  Future<ChatConversa> ler(int id, int ultima) => _pedir(
+    () => client.put(
+      'chat/conversas/$id/leitura',
+      data: {'ultimaMensagemId': ultima},
+    ),
+    (j) => ChatConversa.fromJson(_map(j)),
+  );
+  Future<int> total() => _pedir(
+    () => client.get('chat/nao-lidas'),
+    (j) => (j['naoLidas'] as num).toInt(),
+  );
+  Future<ReceitaResponseDTO> receita(int id) => _pedir(
+    () => client.get('receitas/$id'),
+    (j) => ReceitaResponseDTO.fromJson(_map(j)),
+  );
+}

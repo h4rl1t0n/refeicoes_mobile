@@ -1,213 +1,178 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
 
-import '../../../config/theme/ui/text_styles.dart';
+import '../../../models/receita/item_receita.dart';
 import '../receitas_refeicoes_controller.dart';
 import 'adicionar_item_dialog.dart';
 import 'remover_item_dialog.dart';
 
-class ItemReceitaRefeicao extends StatefulWidget {
+class ItemReceitaRefeicao extends StatelessWidget {
   final ReceitasRefeicoesController controller;
-  final List<String> itens;
+  final List<ItemReceita> itens;
   final String titulo;
-  const ItemReceitaRefeicao({super.key, required this.itens, required this.titulo, required this.controller});
+  final double fatorPorcoes;
+  const ItemReceitaRefeicao({
+    super.key,
+    required this.itens,
+    required this.titulo,
+    required this.controller,
+    this.fatorPorcoes = 1,
+  });
+  bool get ingredientes => titulo == 'Ingredientes';
 
-  @override
-  State<ItemReceitaRefeicao> createState() => _ItemReceitaRefeicaoState();
-}
+  Future<void> abrirFormulario(
+    BuildContext context, [
+    ItemReceita? item,
+  ]) async {
+    await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AdicionarItemDialog(
+        ingrediente: ingredientes,
+        item: item,
+        onSalvar: (dados) => controller.salvarItem(
+          ingrediente: ingredientes,
+          dados: dados,
+          id: item?.id,
+        ),
+      ),
+    );
+  }
 
-class _ItemReceitaRefeicaoState extends State<ItemReceitaRefeicao> {
-  ReceitasRefeicoesController get controller => widget.controller;
-  String get titulo => widget.titulo;
+  void mensagem(BuildContext context, String? erro) {
+    if (context.mounted && erro != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+    }
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final Color sectionColor = colorScheme.primary;
+  Future<void> remover(BuildContext context, ItemReceita item) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (_) => RemoverItemDialog(item: item.descricao(), titulo: titulo),
+    );
+    if (confirmado != true || !context.mounted) return;
+    final erro = await controller.removerItem(
+      ingrediente: ingredientes,
+      id: item.id,
+    );
+    mensagem(context, erro);
+  }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget linha(BuildContext context, int index, bool bloqueado) {
+    final item = itens[index];
+    final colors = Theme.of(context).colorScheme;
+    return ListTile(
+      key: ValueKey('$titulo-${item.id}'),
+      onTap: bloqueado ? null : () => abrirFormulario(context, item),
+      leading: CircleAvatar(
+        backgroundColor: colors.primaryContainer,
+        foregroundColor: colors.onPrimaryContainer,
+        child: ingredientes
+            ? const Icon(Icons.kitchen, size: 20)
+            : Text('${index + 1}'),
+      ),
+      title: Text(
+        ingredientes ? item.descricao(fator: fatorPorcoes) : item.item,
+      ),
+      subtitle: const Text('Toque para editar'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: sectionColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: sectionColor.withValues(alpha: 0.3), width: 1),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    leading: Icon(
-                      titulo == 'Ingredientes' ? Icons.kitchen_outlined : Icons.format_list_numbered_rounded,
-                      color: sectionColor,
-                      size: 24,
-                    ),
-                    title: Text(
-                      titulo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(color: sectionColor, fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      '${widget.itens.length} ${widget.itens.length == 1 ? 'item' : 'itens'}',
-                      style: textTheme.titleMedium?.copyWith(color: sectionColor.withValues(alpha: 0.7)),
-                    ),
-                  ),
-                ),
-                // Botão Adicionar (+)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: IconButton(
-                    style: IconButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onSecondary,
-                    ),
-                    icon: const Icon(Icons.add),
-                    onPressed: () {
-                      abrirAdicionarItemDialog(titulo: titulo);
-                    },
-                    tooltip: 'Adicionar ${titulo.toLowerCase()}',
-                  ),
-                ),
-              ],
-            ),
+          IconButton(
+            tooltip: 'Remover item',
+            onPressed: bloqueado ? null : () => remover(context, item),
+            icon: const Icon(Icons.delete, size: 20),
           ),
-          const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, 2)),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Column(
-                children: widget.itens.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final item = entry.value;
-                  final isLast = index == widget.itens.length - 1;
-
-                  return Dismissible(
-                    key: Key('${titulo}_${item}_$index'),
-                    direction: DismissDirection.endToStart,
-                    confirmDismiss: (direction) async {
-                      controller.item = item;
-
-                      final bool? confirmar = await _abrirRemoverItemDialog(item: controller.item ?? item);
-
-                      if (confirmar != null && confirmar == true) {
-                        if (titulo == 'Ingredientes') {
-                          await deleteIngrediente();
-                        } else {
-                          await deletePasso();
-                        }
-
-                        return confirmar;
-                      }
-
-                      return false;
-                    },
-                    background: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade800,
-                        borderRadius: index == 0 && isLast
-                            ? BorderRadius.circular(12)
-                            : index == 0
-                            ? const BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))
-                            : isLast
-                            ? const BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))
-                            : BorderRadius.zero,
-                      ),
-                      padding: const EdgeInsets.only(right: 20),
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Remover', style: context.textStyles.textTitleItemList.copyWith(color: Colors.white)),
-                          const SizedBox(width: 8),
-                          Icon(Icons.delete_outline, color: Colors.white, size: 22),
-                        ],
-                      ),
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: !isLast ? Border(bottom: BorderSide(color: Colors.grey.shade200, width: 1)) : null,
-                      ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: sectionColor.withValues(alpha: 0.1),
-                          radius: 18,
-                          child: Text(
-                            '${index + 1}',
-                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 16),
-                          ),
-                        ),
-                        title: Text(item, style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface)),
-                      ),
-                    ),
-                  );
-                }).toList(),
+          if (!ingredientes)
+            ReorderableDragStartListener(
+              index: index,
+              enabled: !bloqueado,
+              child: const Tooltip(
+                message: 'Arraste para reordenar',
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Icon(Icons.drag_handle),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  // Abre o dialog de confirmação para remover item
-  Future<bool?> _abrirRemoverItemDialog({required String item}) async {
-    return await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return RemoverItemDialog(item: item, titulo: titulo);
-      },
-    );
-  }
-
-  // Abre o dialog para adicionar um novo item (VOCÊ PRECISA CRIAR ESTE WIDGET)
-  Future<void> abrirAdicionarItemDialog({required String titulo}) async {
-    log('Criar $titulo');
-
-    final result = await showDialog<Object>(
-      barrierDismissible: false,
-      context: context,
-      builder: (context) {
-        return AdicionarItemDialog();
-      },
-    );
-
-    if ((result != null) && (result is String) && (result).isNotEmpty) {
-      controller.item = result.toString();
-      log('Criar ${result.toString()}');
-
-      if (titulo == 'Ingredientes') {
-        controller.adicionarIngrediente();
-      } else {
-        controller.adicionarPasso();
-      }
-
-      return;
-    }
-
-    log('Deu erro em algo');
-  }
-
-  Future<void> deleteIngrediente() async {
-    controller.deletarIngredientesReceitas();
-  }
-
-  Future<void> deletePasso() async {
-    controller.deletarPassosReceitas();
-  }
+  @override
+  Widget build(BuildContext context) => Observer(
+    builder: (_) {
+      final bloqueado = controller.salvando;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                ingredientes ? Icons.kitchen : Icons.format_list_numbered,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  ingredientes ? titulo : 'Modo de preparo',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              IconButton.filledTonal(
+                onPressed: bloqueado ? null : () => abrirFormulario(context),
+                tooltip: ingredientes
+                    ? 'Adicionar ingrediente'
+                    : 'Adicionar passo',
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+          if (!ingredientes && itens.length > 1)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Arraste pela alça para mudar a sequência.'),
+            ),
+          const SizedBox(height: 12),
+          if (itens.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  ingredientes
+                      ? 'Adicione os ingredientes no botão +.'
+                      : 'Adicione o primeiro passo no botão +.',
+                ),
+              ),
+            )
+          else
+            Card(
+              child: ingredientes
+                  ? Column(
+                      children: List.generate(
+                        itens.length,
+                        (index) => linha(context, index, bloqueado),
+                      ),
+                    )
+                  : ReorderableListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      buildDefaultDragHandles: false,
+                      itemCount: itens.length,
+                      itemBuilder: (context, index) =>
+                          linha(context, index, bloqueado),
+                      onReorderItem: (origem, destino) async {
+                        final erro = await controller.reordenarPassos(
+                          origem,
+                          destino,
+                        );
+                        mensagem(context, erro);
+                      },
+                    ),
+            ),
+        ],
+      );
+    },
+  );
 }

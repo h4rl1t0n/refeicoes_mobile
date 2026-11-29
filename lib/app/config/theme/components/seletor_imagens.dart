@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../models/images/imagens.dart';
 
@@ -19,7 +18,11 @@ class _SeletorImagensState extends State<SeletorImagens> {
         child: Column(
           spacing: 13,
           children: [
-            Text('Selecione uma Imagem', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+            Text(
+              'Selecione uma Imagem',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontSize: 20),
+            ),
             Flexible(
               child: GridView.builder(
                 padding: const EdgeInsets.all(8),
@@ -31,13 +34,42 @@ class _SeletorImagensState extends State<SeletorImagens> {
                 itemCount: listaDeImagens.length,
                 itemBuilder: (context, index) {
                   final imagem = listaDeImagens[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Modular.to.pop(imagem.url);
-                    },
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(imagem.url, fit: BoxFit.cover),
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      imagem.url,
+                      fit: BoxFit.cover,
+                      frameBuilder: (context, child, frame, synchronous) {
+                        if (frame == null) {
+                          return const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          );
+                        }
+                        return Semantics(
+                          button: true,
+                          label: 'Selecionar imagem ${index + 1}',
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).pop(imagem.url),
+                            child: child,
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => ColoredBox(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.broken_image),
+                            SizedBox(height: 4),
+                            Text(
+                              'Indisponível',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   );
                 },

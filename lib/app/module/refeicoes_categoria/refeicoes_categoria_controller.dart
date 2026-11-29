@@ -9,7 +9,8 @@ import '../../repository/refeicao_categoria/refeicao_categoria_repository.dart';
 
 part 'refeicoes_categoria_controller.g.dart';
 
-class RefeicoesCategoriaController = RefeicoesCategoriaControllerBase with _$RefeicoesCategoriaController;
+class RefeicoesCategoriaController = RefeicoesCategoriaControllerBase
+    with _$RefeicoesCategoriaController;
 
 abstract class RefeicoesCategoriaControllerBase with Store {
   final RefeicaoCategoriaRepository receitaRepository;
@@ -47,7 +48,10 @@ abstract class RefeicoesCategoriaControllerBase with Store {
     _successMessage = null;
 
     await handleApiCall(
-      receitaRepository.createReceita(idCategoria: idCategoria ?? 0, receita: receita),
+      receitaRepository.createReceita(
+        idCategoria: idCategoria ?? 0,
+        receita: receita,
+      ),
       onSuccess: (result) async {
         _listReceitas.add(result);
         _status = PageStatus.loaded;
@@ -57,6 +61,35 @@ abstract class RefeicoesCategoriaControllerBase with Store {
         _status = PageStatus.error;
       },
     );
+  }
+
+  Future<String?> salvarReceita({
+    required ReceitaModel receita,
+    int? id,
+  }) async {
+    if (id == null && idCategoria == null) {
+      return 'Categoria não identificada. Atualize a lista.';
+    }
+    String? erro;
+    await handleApiCall(
+      id == null
+          ? receitaRepository.createReceita(
+              idCategoria: idCategoria!,
+              receita: receita,
+            )
+          : receitaRepository.updateReceita(idRefeicao: id, receita: receita),
+      onSuccess: (result) => runInAction(() {
+        final index = _listReceitas.indexWhere((item) => item.id == result.id);
+        if (index < 0) {
+          _listReceitas.add(result);
+        } else {
+          _listReceitas[index] = result;
+        }
+        _status = PageStatus.loaded;
+      }),
+      onError: (message) => erro = message,
+    );
+    return erro;
   }
 
   @action

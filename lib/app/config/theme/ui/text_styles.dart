@@ -11,17 +11,17 @@ class TextStyles {
     return _instance!;
   }
 
-  TextStyle get textLight => const TextStyle(fontWeight: FontWeight.w300, fontFamily: 'SFProDisplay');
-  TextStyle get textRegular => const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'SFProDisplay');
+  TextStyle get textLight => const TextStyle(fontWeight: FontWeight.w300, fontFamily: 'Cabin');
+  TextStyle get textRegular => const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'Cabin');
 
   TextStyle get textMedium =>
-      const TextStyle(fontWeight: FontWeight.w500, fontFamily: 'SFProDisplay', fontSize: 20, color: Colors.black);
+      const TextStyle(fontWeight: FontWeight.w500, fontFamily: 'Cabin', fontSize: 20, color: Colors.black);
 
-  TextStyle get textSemiBold => const TextStyle(fontWeight: FontWeight.w600, fontFamily: 'SFProDisplay');
+  TextStyle get textSemiBold => const TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Cabin');
 
-  TextStyle get textBold => const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'SFProDisplay');
+  TextStyle get textBold => const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Cabin');
 
-  TextStyle get textExtraBold => const TextStyle(fontWeight: FontWeight.w800, fontFamily: 'SFProDisplay');
+  TextStyle get textExtraBold => const TextStyle(fontWeight: FontWeight.w800, fontFamily: 'Cabin');
 
   TextStyle get textButtonLabel => textMedium.copyWith(fontSize: 19, color: Colors.white);
 

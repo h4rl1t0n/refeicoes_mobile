@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../app_module.dart';
+import '../../core/foto_service.dart';
+import '../../core/sessao_service.dart';
 
 class InicializarAppPage extends StatefulWidget {
   const InicializarAppPage({super.key});
@@ -24,7 +26,21 @@ class _InicializarAppPageState extends State<InicializarAppPage> with SingleTick
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(const Duration(milliseconds: 2000));
-      Modular.to.navigate(routeCategoria);
+      if (!mounted) return;
+      try {
+        final sessao = Modular.get<SessaoService>();
+        await sessao.restaurar();
+        if (sessao.autenticado) {
+          try {
+            await Modular.get<FotoService>().recuperar();
+          } catch (_) {}
+        }
+        if (mounted) {
+          Modular.to.navigate(sessao.autenticado ? routeCategoria : '/entrar/');
+        }
+      } catch (_) {
+        if (mounted) Modular.to.navigate('/entrar/');
+      }
     });
   }
 

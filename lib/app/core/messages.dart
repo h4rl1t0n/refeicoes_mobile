@@ -6,9 +6,9 @@ mixin Messages<T extends StatefulWidget> on State<T> {
       message: message,
       textAlign: TextAlign.justify,
       padding: EdgeInsets.fromLTRB(10, 10, 0, 10),
-      foregroundColor: Color(0xFF721c24),
-      backgroundColor: Color(0xFFf8d7da),
-      borderColor: Color(0xFFf5c6cb),
+      foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
+      backgroundColor: Theme.of(context).colorScheme.errorContainer,
+      borderColor: Theme.of(context).colorScheme.error,
       duration: const Duration(seconds: 25),
       closeButton: true,
       fixed: fixed ?? false,
@@ -18,9 +18,9 @@ mixin Messages<T extends StatefulWidget> on State<T> {
   void showError(String message, {bool? fixed}) {
     _showSnackbarCustom(
       message: message,
-      foregroundColor: Color(0xFF721c24),
-      backgroundColor: Color(0xFFf8d7da),
-      borderColor: Color(0xFFf5c6cb),
+      foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
+      backgroundColor: Theme.of(context).colorScheme.errorContainer,
+      borderColor: Theme.of(context).colorScheme.error,
       fixed: fixed ?? false,
     );
   }
@@ -28,9 +28,9 @@ mixin Messages<T extends StatefulWidget> on State<T> {
   void showWarning(String message, {bool? fixed}) {
     _showSnackbarCustom(
       message: message,
-      foregroundColor: Color(0xFF856404),
-      backgroundColor: Color(0xFFfff3cd),
-      borderColor: Color(0xFFffeeba),
+      foregroundColor: Theme.of(context).colorScheme.onTertiaryContainer,
+      backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
+      borderColor: Theme.of(context).colorScheme.tertiary,
       fixed: fixed ?? false,
     );
   }
@@ -38,9 +38,9 @@ mixin Messages<T extends StatefulWidget> on State<T> {
   void showInfo(String message, {bool? fixed}) {
     _showSnackbarCustom(
       message: message,
-      foregroundColor: Color(0xFF0c5460),
-      backgroundColor: Color(0xFFd1ecf1),
-      borderColor: Color(0xFFbee5eb),
+      foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+      borderColor: Theme.of(context).colorScheme.secondary,
       fixed: fixed ?? false,
     );
   }
@@ -48,9 +48,9 @@ mixin Messages<T extends StatefulWidget> on State<T> {
   void showSuccess(String message, {bool? fixed}) {
     _showSnackbarCustom(
       message: message,
-      foregroundColor: Color(0xFF155724),
-      backgroundColor: Color(0xFFd4edda),
-      borderColor: Color(0xFFc3e6cb),
+      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      borderColor: Theme.of(context).colorScheme.primary,
       fixed: fixed ?? false,
     );
   }
@@ -98,11 +98,17 @@ mixin Messages<T extends StatefulWidget> on State<T> {
                   alignment: Alignment.bottomLeft,
                   child: InkWell(
                     onTap: () {
-                      if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      }
                     },
                     child: Text(
                       'Fechar',
-                      style: TextStyle(color: foregroundColor, fontWeight: FontWeight.w800, fontSize: 13),
+                      style: TextStyle(
+                        color: foregroundColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),

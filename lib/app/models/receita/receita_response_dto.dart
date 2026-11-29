@@ -1,12 +1,16 @@
+import 'item_receita.dart';
+
 class ReceitaResponseDTO {
   int? id;
   String? titulo;
   String? descricao;
   String? imagemUrl;
   int? tempoPreparo;
+  int porcoes = 1;
+  bool favorito = false;
   String? dificuldade;
-  List<String>? ingredientes;
-  List<String>? passos;
+  List<ItemReceita>? ingredientes;
+  List<ItemReceita>? passos;
 
   ReceitaResponseDTO({
     this.id,
@@ -25,9 +29,15 @@ class ReceitaResponseDTO {
     descricao = json['descricao'];
     imagemUrl = json['imagemUrl'];
     tempoPreparo = json['tempoPreparo'];
+    porcoes = (json['porcoes'] as num?)?.toInt() ?? 1;
+    favorito = json['favorito'] == true;
     dificuldade = json['dificuldade'];
-    ingredientes = json['ingredientes'].cast<String>();
-    passos = json['passos'].cast<String>();
+    ingredientes = (json['ingredientes'] as List? ?? [])
+        .map((item) => ItemReceita.fromJson(item as Map<String, dynamic>))
+        .toList();
+    passos = (json['passos'] as List? ?? [])
+        .map((item) => ItemReceita.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Map<String, dynamic> toJson() {
@@ -37,9 +47,11 @@ class ReceitaResponseDTO {
     data['descricao'] = descricao;
     data['imagemUrl'] = imagemUrl;
     data['tempoPreparo'] = tempoPreparo;
+    data['porcoes'] = porcoes;
+    data['favorito'] = favorito;
     data['dificuldade'] = dificuldade;
-    data['ingredientes'] = ingredientes;
-    data['passos'] = passos;
+    data['ingredientes'] = ingredientes?.map((item) => item.toJson()).toList();
+    data['passos'] = passos?.map((item) => item.toJson()).toList();
     return data;
   }
 }
